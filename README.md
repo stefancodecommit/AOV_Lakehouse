@@ -86,7 +86,7 @@ cbs-kvk-lakehouse/
 │   ├── silver/     bronze -> silver: cbs.py, kvk.py
 │   ├── gold/       silver -> gold: build.py (incl. the risk index)
 │   └── common/     config.py (settings), paths.py (folders), publish.py (all-or-nothing publishing), runlog.py
-├── checks/         data checks before writing, layer checks, freshness, quarantine
+├── checks/         data checks before writing, layer checks, freshness, quarantine (see its README)
 ├── dashboard/      the Streamlit app; reads the gold tables only
 ├── orchestration/  Dagster: schedules, automatic rebuilds, blocking checks
 ├── tools/          inspect, viewer, maintenance, backup, lineage, backtest, demo, report export

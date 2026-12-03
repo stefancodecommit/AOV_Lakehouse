@@ -39,7 +39,8 @@ and fetching every page of one request.
   (columns, the requested period, numeric measures, unique keys, not empty)
   ([`checks/cbs.py`](../../checks/cbs.py)). A batch that fails is not written; it goes to
   `lakehouse/quarantine/` with a report and is retried on the next run. KVK files are
-  verified the same way ([`checks/kvk.py`](../../checks/kvk.py)).
+  verified the same way ([`checks/kvk.py`](../../checks/kvk.py)). Every check, with its
+  severity: [checks/README.md](../../checks/README.md).
 - **Raw and structured.** A CBS record is kept as received in `raw_json` *and* as one
   column per field (typed from the table's metadata), so bronze can be queried directly
   and still proves what was received. A field that is empty in every record (e.g. `CategoryGroupID`

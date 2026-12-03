@@ -22,7 +22,8 @@ same on any machine, and tested on every push by GitHub Actions.
 - **Only when needed.** CBS and the crosswalk are fetched monthly; when nothing is new,
   nothing downstream runs. Silver and gold rebuild automatically after new upstream data,
   but **only when the upstream blocking checks passed** (tables filled, one run, unique
-  keys, keys present in their dimension; [`checks/layers.py`](../checks/layers.py)).
+  keys, keys present in their dimension; [`checks/layers.py`](../checks/layers.py); all
+  checks: [checks/README.md](../checks/README.md)).
 - **A person loads KVK.** `kvk_bronze` never runs on a schedule; it needs the file name
   typed as confirmation.
 - **Times and periods are settings:** the schedules, the retention of logs and runs, and

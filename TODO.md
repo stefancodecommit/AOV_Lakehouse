@@ -1446,6 +1446,18 @@ Run: `docker compose up -d` (Dagster http://localhost:3000, dashboard :8501)
       size keys are by design, `member_type`). `tests/test_readme_erd.py` (4 tests) fails
       when a diagram names a table, column or key that doesn't exist, checked by breaking
       the diagram three ways. 394 tests.
+- [x] **checks/README.md** (2026-12-03, asked by the author: every main folder had a
+      README except `checks/`). One page for all data checks, which were described in
+      pieces (bronze README, orchestration README, PROJECT.md, docstrings): the three
+      moments (before writing to bronze, after a layer is published, monthly
+      freshness), errors vs. warnings, a table per file (what, when, severity, run by),
+      the two freshness rules, quarantine and its cleanup, design decisions, and
+      `tests/test_checks.py` (39 tests) as proof. Every claim checked against the code;
+      one corrected while writing: a failing *gold* check does not protect the
+      dashboard (it reads gold as it is), it only shows in the Dagster UI. Linked from
+      the bronze and orchestration READMEs and the root README's folder overview.
+      No README proposed for `tools/` and `pipeline/common/`: INSTRUCTIONS.md and the
+      docstrings already cover them (the author asked only for `checks/`)
 
 ## Known issues
 - [x] deltalake aborts at interpreter exit ("terminate called without an active
