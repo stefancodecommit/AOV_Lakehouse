@@ -1559,6 +1559,11 @@ Later, as each part is built:
       `url2pathname`; the Linux browser test also sets `demo.WINDOWS` to False;
       `/somewhere/else.zip` is built from the drive, as in `test_project_path`. Still
       424 tests (no new ones), so the documents and slide keep their number
+      **Second run (commit b43a8b6): 1 of 424 failed on Windows**, the same pattern in
+      `tests/test_demo.py` itself (`str(...relative_to(...))` for the KVK table name),
+      hidden the first time because an earlier assertion in that test stopped it. Now
+      `.as_posix()`; the tests and code were searched for other copies (none left that
+      compare a relative name)
 
 ### pandas 3 (not supported; dropped from the open work 2026-11-19)
 - What it would take: make the code work with pandas 3 (text columns are Arrow strings by default), then

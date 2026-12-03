@@ -49,7 +49,7 @@ def test_every_link_points_at_something_that_exists():
             assert u.path.split("/")[2] in assets, url
     # the KVK table the viewer opens is where bronze KVK writes it
     lakehouse = paths.lakehouse().kvk_data.parents[2]           # .../bronze/kvk/<table>
-    assert demo.KVK_TABLE == str(paths.lakehouse().kvk_data.relative_to(lakehouse))
+    assert demo.KVK_TABLE == paths.lakehouse().kvk_data.relative_to(lakehouse).as_posix()
 
 
 def demo_layers():
