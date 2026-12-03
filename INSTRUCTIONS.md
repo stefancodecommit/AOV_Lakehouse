@@ -1,7 +1,8 @@
 # Instructions: which commands to run
 
 The commands to run the whole project or one part of it, ready to copy. Run them from the
-project folder (`cbs-kvk-lakehouse/`). For *why* things work this way, see
+project folder (`cbs-kvk-lakehouse/`). They are written for Linux and macOS; on Windows,
+see [On Windows](#on-windows) in section 1 first. For *why* things work this way, see
 [README.md](README.md); for the design, [docs/PROJECT.md](docs/PROJECT.md).
 
 There are three ways to run the project. Pick one per session; all three work on the same
@@ -29,7 +30,8 @@ data in `lakehouse/`.
 
 ## 1. One-time setup
 
-Python 3.11 or newer (Linux or macOS); CI and the Docker image use 3.12. Ubuntu 22.04
+Python 3.11 or newer (Linux or macOS; for Windows see [On Windows](#on-windows) below);
+CI and the Docker image use 3.12. Ubuntu 22.04
 comes with 3.10, which is too old since the security updates of 2026-10-26 (pillow 13,
 filelock 4.2 need 3.11+); get 3.12 without sudo through [uv](https://docs.astral.sh/uv/):
 
@@ -54,6 +56,54 @@ in `~/.local/ollama`):
 ~/.local/ollama/bin/ollama serve &               # start the model server
 ~/.local/ollama/bin/ollama pull qwen2.5:7b       # once, ~4.7 GB
 ```
+
+### On Windows
+
+The commands in this file and in the READMEs are written for Linux and macOS. The project
+runs on Windows too: GitHub Actions runs the whole test suite on Windows on every push
+(`.github/workflows/tests.yml`). The simplest way is Docker Desktop ([section 6](#6-run-everything-in-docker)),
+where all `docker compose` commands are the same. Without Docker, in **PowerShell**,
+with Python 3.11 or newer from [python.org](https://www.python.org/downloads/windows/):
+
+```powershell
+py -3.12 -m venv .venv                # or: py -3.11
+.venv\Scripts\Activate.ps1            # once per terminal; the prompt then starts with (.venv)
+pip install -r requirements-dev.txt
+```
+
+If PowerShell refuses to run `Activate.ps1`, allow it once with
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Put the project in a short path
+(e.g. `C:\work\cbs-kvk-lakehouse`): the Delta tables have long file names, and Windows
+limits a full path to 260 characters unless long paths are switched on.
+
+**The rule:** with the environment activated, leave out `.venv/bin/`. So
+`.venv/bin/python -m pipeline.gold.build` becomes `python -m pipeline.gold.build`, and
+`.venv/bin/pytest`, `.venv/bin/streamlit`, `.venv/bin/dagster` and `.venv/bin/ruff`
+become `pytest`, `streamlit`, `dagster` and `ruff`. (Without activating it:
+`.venv\Scripts\python -m pipeline.gold.build`.) Forward slashes in file arguments, like
+`dashboard/app.py`, work as they are.
+
+The few commands that are written differently:
+
+| Linux / macOS | Windows (PowerShell) |
+|---|---|
+| `mkdir -p inbox/kvk` | `mkdir inbox\kvk -Force` |
+| `curl -L -o inbox/kvk/<file>.zip <url>` | `curl.exe -L -o inbox\kvk\<file>.zip <url>` (with `.exe`: plain `curl` is another command in PowerShell) |
+| `export DAGSTER_HOME=$PWD/orchestration` | `$env:DAGSTER_HOME = "$PWD\orchestration"` |
+| `DAGSTER_HOME=$PWD/orchestration .venv/bin/dagster …` (one line) | set `$env:DAGSTER_HOME` as above first, then `dagster …` |
+| a long command continued with `\` at the end of a line | the same command on one line (or a backtick `` ` `` instead of `\`) |
+| `xdg-open docs/lineage_explorer.html` | `start docs\lineage_explorer.html` |
+| `ollama serve &` | not needed: Ollama for Windows starts in the background after installing; then `ollama pull qwen2.5:7b` |
+| `pkill -f "ollama serve"` | quit Ollama from its icon in the taskbar |
+| `mv lakehouse lakehouse.broken && mv ../restore/lakehouse lakehouse` | `Move-Item lakehouse lakehouse.broken; Move-Item ..\restore\lakehouse lakehouse` |
+| `cp -n ../restore/inbox/kvk/* inbox/kvk/` | `robocopy ..\restore\inbox\kvk inbox\kvk /XC /XN /XO` (copies only the missing files) |
+| `/tmp/audit` (pip-audit, section 7) | `$env:TEMP\audit`, and `\Scripts\` instead of `/bin/` |
+| `-v ~/.ollama/models:/src:ro` (section 6) | `-v "$HOME\.ollama\models:/src:ro"` |
+
+`python -m tools.demo` works on Windows too (it opens the start page with the browser
+Windows uses for .html files). `python -m tools.export_report` needs `firefox.exe` and
+`soffice.exe` (LibreOffice) on the PATH; it is only used to make the report's Word and
+PDF files.
 
 ## 2. Run the whole pipeline by hand
 

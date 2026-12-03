@@ -101,9 +101,9 @@ def test_quarantine_writes_report_and_records(tmp_path):
     folder = quarantine(tmp_path, "cbs", "80072ned_typeddataset_2026KW01",
                         {"checks": [{"name": "not_empty", "passed": False}]}, records=[{"a": 1}])
     assert folder.parent == tmp_path / "cbs" and folder.name.endswith("_80072ned_typeddataset_2026KW01")
-    report = json.loads((folder / "report.json").read_text())
+    report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
     assert report["source"] == "cbs" and report["checks"][0]["name"] == "not_empty"
-    assert json.loads((folder / "records.json").read_text()) == [{"a": 1}]
+    assert json.loads((folder / "records.json").read_text(encoding="utf-8")) == [{"a": 1}]
     assert [e["name"] for e in list_entries(tmp_path)] == ["80072ned_typeddataset_2026KW01"]
 
 

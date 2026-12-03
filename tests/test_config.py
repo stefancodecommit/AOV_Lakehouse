@@ -20,7 +20,7 @@ ollama:
 @pytest.fixture
 def cfg_file(tmp_path):
     path = tmp_path / "config.yaml"
-    path.write_text(BASE)
+    path.write_text(BASE, encoding="utf-8")
     return path
 
 
@@ -40,7 +40,7 @@ def test_environment_overrides_with_yaml_types(cfg_file):
 
 
 def test_local_file_overrides_and_environment_wins(cfg_file):
-    (cfg_file.parent / "config.local.yaml").write_text("cbs:\n  start_year: 2021\n")
+    (cfg_file.parent / "config.local.yaml").write_text("cbs:\n  start_year: 2021\n", encoding="utf-8")
     assert c.load(cfg_file, environ={})["cbs"]["start_year"] == 2021
     s = c.load(cfg_file, environ={"LAKEHOUSE__CBS__START_YEAR": "2023"})
     assert s["cbs"]["start_year"] == 2023
@@ -49,7 +49,7 @@ def test_local_file_overrides_and_environment_wins(cfg_file):
 def test_lakehouse_config_points_at_another_file(cfg_file, tmp_path):
     other = tmp_path / "other" / "config.yaml"
     other.parent.mkdir()
-    other.write_text(BASE.replace("2020", "2019"))
+    other.write_text(BASE.replace("2020", "2019"), encoding="utf-8")
     assert c.load(environ={"LAKEHOUSE_CONFIG": str(other)})["cbs"]["start_year"] == 2019
 
 
@@ -63,7 +63,7 @@ def test_typos_are_errors(cfg_file, source, error):
     if source == "env":
         environ = {"LAKEHOUSE__CBS__START_YAER": "2022"}
     elif source == "local":
-        (cfg_file.parent / "config.local.yaml").write_text("paths:\n  lakehous: /data\n")
+        (cfg_file.parent / "config.local.yaml").write_text("paths:\n  lakehous: /data\n", encoding="utf-8")
     else:
         environ = {"LAKEHOUSE__CBS": "2022"}
     with pytest.raises(c.ConfigError, match=error.replace(".", r"\.")):
@@ -72,7 +72,8 @@ def test_typos_are_errors(cfg_file, source, error):
 
 def test_project_path():
     assert c.project_path("lakehouse") == c.PROJECT_DIR / "lakehouse"
-    assert str(c.project_path("/data/lakehouse")) == "/data/lakehouse"
+    absolute = Path(c.PROJECT_DIR.anchor) / "data" / "lakehouse"   # /data/... here, C:\data\... on Windows
+    assert c.project_path(str(absolute)) == absolute
 
 
 # =========================================================================== the real config.yaml
@@ -115,10 +116,10 @@ def test_docker_images_are_pinned_and_local_config_stays_out_of_the_image():
 
     import yaml
     root = Path(__file__).resolve().parents[1]
-    compose = yaml.safe_load((root / "docker-compose.yml").read_text())
+    compose = yaml.safe_load((root / "docker-compose.yml").read_text(encoding="utf-8"))
     images = [s["image"] for s in compose["services"].values()
               if "image" in s and "build" not in s]           # our own image is built here
-    images += re.findall(r"^FROM (\S+)", (root / "Dockerfile").read_text(), re.M)
+    images += re.findall(r"^FROM (\S+)", (root / "Dockerfile").read_text(encoding="utf-8"), re.M)
     assert images
     for image in images:
         tag = image.rsplit(":", 1)[1] if ":" in image else "latest"
@@ -126,5 +127,5 @@ def test_docker_images_are_pinned_and_local_config_stays_out_of_the_image():
         # Postgres two parts are exact (16.15; 16 alone moves)
         parts = 2 if image.startswith("postgres:") else 3
         assert re.match(rf"\d+(\.\d+){{{parts - 1}}}(-|$)", tag), f"{image}: not an exact version"
-    ignored = (root / ".dockerignore").read_text().splitlines()
+    ignored = (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
     assert "config.local.yaml" in ignored

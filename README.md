@@ -308,8 +308,11 @@ docstring that explains it in detail.
 
 ## Quick start
 
-Linux or macOS, Python 3.11 or newer, about 2 GB free memory. Every command, and what to
-do on other setups, is in [INSTRUCTIONS.md](INSTRUCTIONS.md).
+Linux, macOS or Windows, Python 3.11 or newer, about 2 GB free memory. The commands below
+are for Linux and macOS; on Windows (PowerShell) activate the environment with
+`.venv\Scripts\Activate.ps1` and leave out `.venv/bin/`, as described in
+[INSTRUCTIONS.md, On Windows](INSTRUCTIONS.md#on-windows). Every command, and what to do
+on other setups, is in [INSTRUCTIONS.md](INSTRUCTIONS.md).
 
 ```bash
 python3 -m venv .venv

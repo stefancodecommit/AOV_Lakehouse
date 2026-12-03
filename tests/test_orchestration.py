@@ -53,7 +53,7 @@ def test_silver_and_gold_wait_for_blocking_checks():
 
 def test_dagster_yaml_limits_writing_runs_to_one():
     import yaml
-    cfg = yaml.safe_load((Path(d.__file__).parent / "dagster.yaml").read_text())
+    cfg = yaml.safe_load((Path(d.__file__).parent / "dagster.yaml").read_text(encoding="utf-8"))
     assert cfg["concurrency"]["runs"]["tag_concurrency_limits"] == [
         {"key": "lakehouse", "value": "write", "limit": 1}]
 

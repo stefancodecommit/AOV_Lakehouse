@@ -5,7 +5,7 @@ Open work, in the order of `docs/PROJECT.md`. Each phase builds on the one befor
 Rule for every phase: run each new layer on real data and check it before building the
 next layer on top of it.
 
-## Where to continue (status 2026-11-27)
+## Where to continue (status 2026-12-03)
 
 Built and run on real data: bronze (CBS, KVK, SBI crosswalk) with checks and quarantine
 (CBS bronze with a column per field next to `raw_json`),
@@ -49,6 +49,9 @@ question 13 ("why are facts and dimensions in silver?"), rewritten after checkin
 Databricks and Microsoft docs (the star schema is usually gold; this silver matches
 Databricks' own silver wording), with one sentence in README "The data model"; the
 layers keep their names, and "regio" left the silver dimensions in report section 3.3.
+Windows support (2026-12-03, section "Tests and CI"): instructions for PowerShell in
+INSTRUCTIONS.md ("On Windows"), the demo launcher runs on Windows, and GitHub Actions
+runs the tests on Windows too (424 tests).
 
 Still open: nothing for the assignment except the author's part below. The code review
 is finished (section "Code review", 2026-11-11 to 11-13; ERD added 2026-11-19). The second
@@ -675,6 +678,7 @@ words counted per paragraph from the .docx text, unchanged)
       2026-11-26: slide and notes say 420 (were 394, 404 and 407; checked with a render
       of the slide). Open until submitting, because any later test changes the number again.
       Set again on 2026-11-27: 422 (the tests of the fourth review; rendered and checked)
+      Set again on 2026-12-03: 424 (the Windows tests; rendered and checked)
 - [ ] If the data or the code changed since: the measured results quoted in the report and
       the Q&A (silver KVK's memory, 1.9M companies, 90% with a sector, 440 backtest cases)
       still match docs/requirements.md (NFR-7) and gold's README ("Backtest").
@@ -1517,6 +1521,32 @@ Later, as each part is built:
       *Falling* and sharpened on *Rising*, *Highest/Lowest sector*. The lineage text of
       `trend` now says "no forecast". Tests: every table column on every page has an
       explanation (fails when one is missing), and the tooltips carry the meaning
+
+- [x] **Windows** (2026-12-03, asked by the author: the instructions were for Linux and
+      macOS only). Done in four parts:
+      1. INSTRUCTIONS.md, new section "On Windows" (end of section 1): setup in
+         PowerShell (`py -3.12 -m venv .venv`, `.venv\Scripts\Activate.ps1`), the rule
+         "leave out `.venv/bin/`" instead of repeating every command, and a table of the
+         commands written differently (DAGSTER_HOME, curl.exe, start, Move-Item,
+         robocopy for `cp -n`, Ollama); short paths because of the 260-character limit;
+         Docker Desktop as the simplest way. The intro and the Python line point to it
+      2. README "Quick start": Linux, macOS or Windows, with the rule and a link
+      3. `tools/demo.py` crashed on Windows (`signal.SIGHUP` and `os.killpg` don't exist
+         there): a new process group through `CREATE_NEW_PROCESS_GROUP`, stopping with
+         `taskkill /T` (then `/F`), the start page opened with `os.startfile`. Two tests
+         (`tests/test_demo.py`) check the Windows branches, also on Linux
+      4. GitHub Actions job `pytest-windows` (`windows-2025`, Python 3.12, no lint: the
+         code is the same). Not yet run on GitHub when written: the first push shows
+         whether more needs fixing; until then "runs on Windows" is a claim
+      Found while preparing: Python on Windows does not default to UTF-8, so
+      `tools/backup.py` (the manifest) and the demo's log files now name the encoding, and
+      so do the tests (`read_text`/`write_text`); `test_project_path` used `/data/...`,
+      not an absolute path on Windows (no drive letter), now built from the project's
+      drive. Numbers: 424 tests (was 422): report (twice), Q&A, GenAI section (twice),
+      requirements (NFR-20, which now also names Windows), tests/README.md, slide 9 and
+      its notes (only those two text runs changed; checked with a render of the slide);
+      the report exported again (4,944 words, unchanged). The KVK test that writes a
+      CSV with \r\n on purpose now passes `newline=""`, so Windows does not make it \r\r\n
 
 ### pandas 3 (not supported; dropped from the open work 2026-11-19)
 - What it would take: make the code work with pandas 3 (text columns are Arrow strings by default), then

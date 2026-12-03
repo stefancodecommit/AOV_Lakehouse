@@ -164,7 +164,7 @@ def verify(archive: Path) -> list[str]:
         manifest_file = Path(tmp) / "manifest.json"
         if not manifest_file.exists():
             return ["no manifest.json in the archive"]
-        manifest = json.loads(manifest_file.read_text())
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
         for name, expected in manifest["tables"].items():
             path = Path(tmp) / "lakehouse" / name
             try:

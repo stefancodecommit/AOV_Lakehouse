@@ -20,9 +20,9 @@ def entry_at(root, name, when, **report):
     """Quarantine an entry and backdate it to `when`."""
     folder = quarantine(root, report.pop("source", "cbs"), name, report, records=[{"n": name}])
     path = folder / "report.json"
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     data["quarantined_at"] = when.isoformat()
-    path.write_text(json.dumps(data))
+    path.write_text(json.dumps(data), encoding="utf-8")
     return folder
 
 
@@ -50,7 +50,7 @@ def test_cleanup_dry_run_removes_nothing(tmp_path):
 
 def test_cleanup_keeps_unreadable_reports(tmp_path):
     folder = entry_at(tmp_path, "broken", NOW - timedelta(days=500))
-    (folder / "report.json").write_text("{not json")
+    (folder / "report.json").write_text("{not json", encoding="utf-8")
     assert cleanup(tmp_path, lambda e: None, 90, now=NOW) == []
     assert folder.exists()
 

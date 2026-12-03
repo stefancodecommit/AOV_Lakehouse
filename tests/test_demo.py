@@ -19,7 +19,7 @@ def links():
 
 
 def test_the_start_page_has_a_button_per_link_and_a_dot_per_service(tmp_path):
-    page = demo.start_page(tmp_path / "start.html").read_text()
+    page = demo.start_page(tmp_path / "start.html").read_text(encoding="utf-8")
     assert len(demo.steps()) == 5                       # the five steps of docs/demo.md
     for url in links():
         assert f'href="{url.replace("&", "&amp;")}"' in page
@@ -96,3 +96,33 @@ def test_the_start_page_opens_in_the_default_browser_not_via_browser_setting(mon
     monkeypatch.setenv("BROWSER", "/some/editor/helper")
     demo.open_in_browser(tmp_path / "start.html")
     assert calls == [["xdg-open", str(tmp_path / "start.html")]]
+
+
+def test_on_windows_the_start_page_opens_with_the_program_windows_chooses(monkeypatch, tmp_path):
+    """Windows has no xdg-open or open: os.startfile uses the default for .html files."""
+    import os
+    opened = []
+    monkeypatch.setattr(demo, "WINDOWS", True)
+    monkeypatch.setattr(os, "startfile", opened.append, raising=False)
+    demo.open_in_browser(tmp_path / "start.html")
+    assert opened == [tmp_path / "start.html"]
+
+
+def test_on_windows_stop_ends_the_process_tree_with_taskkill(monkeypatch):
+    """Windows has no os.killpg: taskkill /T stops a service with its child processes
+    (Dagster has some), first without /F, then with /F if it is still running."""
+    import subprocess
+
+    class Running:
+        pid = 1234
+        def poll(self):
+            return None
+        def wait(self, timeout):
+            raise subprocess.TimeoutExpired("dagster", timeout)
+
+    calls = []
+    monkeypatch.setattr(demo, "WINDOWS", True)
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: calls.append(cmd))
+    monkeypatch.setattr(demo.time, "time", lambda: 0.0)
+    demo.stop({"Dagster": Running()})
+    assert calls == [["taskkill", "/T", "/PID", "1234"], ["taskkill", "/T", "/F", "/PID", "1234"]]

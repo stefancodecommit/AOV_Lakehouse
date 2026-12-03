@@ -146,7 +146,7 @@ def test_logo_when_the_file_exists_otherwise_the_note(tmp_path, monkeypatch):
     assert calls == []                               # configured, but no file yet
     assert any(c.value == "Erasmus University Rotterdam" for c in at.sidebar.caption)
 
-    (tmp_path / "logo.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+    (tmp_path / "logo.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
     at = run_page("overview")
     assert calls == [str(tmp_path / "logo.svg")] and not at.exception
     assert not any(c.value == "Erasmus University Rotterdam" for c in at.sidebar.caption)
@@ -161,7 +161,7 @@ def test_dark_logo_in_dark_mode(tmp_path, monkeypatch):
     monkeypatch.setattr(streamlit, "logo", lambda image, **kw: calls.append(image))
     monkeypatch.setattr(charts, "theme_mode", lambda: "dark")
     for name in ("logo.svg", "logo_dark.svg"):
-        (tmp_path / name).write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        (tmp_path / name).write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
     monkeypatch.setitem(config.settings, "dashboard", {
         "logo": str(tmp_path / "logo.svg"), "logo_dark": str(tmp_path / "logo_dark.svg")})
     run_page("overview")
@@ -199,9 +199,9 @@ def test_dashboard_is_reachable_from_this_machine_only():
         import tomli as tomllib
     import yaml
     root = Path(APP).parents[1]
-    config = tomllib.loads((root / ".streamlit" / "config.toml").read_text())
+    config = tomllib.loads((root / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
     assert config["server"]["address"] == "127.0.0.1"
-    compose = yaml.safe_load((root / "docker-compose.yml").read_text())
+    compose = yaml.safe_load((root / "docker-compose.yml").read_text(encoding="utf-8"))
     ports = compose["services"]["dashboard"]["ports"]
     assert ports and all(str(p).startswith("127.0.0.1:") for p in ports)
 

@@ -44,13 +44,13 @@ def test_verify_recognises_every_column_of_the_real_header(kvk_zip):
 
 def test_rejected_file_is_quarantined_with_its_report(tmp_path):
     bad = tmp_path / "kvk.csv"
-    bad.write_text("just;one\n1;2\n")                 # required columns missing
+    bad.write_text("just;one\n1;2\n", encoding="utf-8")                 # required columns missing
     report = k.verify(str(bad))
     assert report["status"] == "FAILED"
     folder = Path(report["quarantine"])
     assert folder.parent == paths.lakehouse().quarantine / "kvk"
     assert (folder / "kvk.csv").read_bytes() == bad.read_bytes()
-    saved = json.loads((folder / "report.json").read_text())
+    saved = json.loads((folder / "report.json").read_text(encoding="utf-8"))
     assert saved["status"] == "FAILED" and any("Required column missing" in e for e in saved["errors"])
     # verifying the same file again doesn't add a second copy
     assert k.verify(str(bad))["quarantine"] == "already in quarantine"
@@ -89,7 +89,7 @@ def test_list_inbox_tells_the_agent_which_file_is_new():
 def test_inbox_lists_newest_first_and_marks_ingested_files(monkeypatch):
     old = inbox_zip("old.zip", age=86_400)
     inbox_zip("new.zip", rows=REAL_ROWS[:2])
-    (k.inbox_dir() / "notes.txt").write_text("ignored")
+    (k.inbox_dir() / "notes.txt").write_text("ignored", encoding="utf-8")
     monkeypatch.setattr(k, "ingested_hashes", lambda log_table=None: {k.sha256(old): "kvk_batch_1"})
     files = json.loads(agent.list_inbox())["files"]
     assert [f["file"] for f in files] == ["new.zip", "old.zip"]
@@ -137,7 +137,7 @@ def test_dagster_ingest_needs_the_exact_file_name_as_confirmation(tmp_path_facto
     assert len(DeltaTable(str(paths.lakehouse().kvk_log)).to_pandas()) == 1     # the configured ones untouched
     assert len(DeltaTable(str(paths.lakehouse().kvk_data)).to_pandas()) == 3
     bad = other / "bad.csv"
-    bad.write_text("just;one\n1;2\n")
+    bad.write_text("just;one\n1;2\n", encoding="utf-8")
     folder = Path(k.verify(str(bad), lakehouse=other)["quarantine"])
     assert folder.parent == other / "quarantine" / "kvk" and not paths.lakehouse().quarantine.exists()
 
@@ -223,7 +223,7 @@ def test_the_file_date_comes_from_the_zip(tmp_path):
 
 def test_no_file_date_in_a_loose_csv_or_an_undated_zip(tmp_path):
     csv = tmp_path / "kvk.csv"
-    csv.write_text("\r\n".join([REAL_HEADER, *REAL_ROWS]) + "\r\n")
+    csv.write_text("\r\n".join([REAL_HEADER, *REAL_ROWS]) + "\r\n", encoding="utf-8", newline="")
     assert "file_date" not in k.verify(str(csv))
     undated = k.verify(str(dated_zip(tmp_path / "u.zip", (1980, 1, 1, 0, 0, 0))))
     assert "file_date" not in undated and "no file date in the zip" in undated["warnings"][0]

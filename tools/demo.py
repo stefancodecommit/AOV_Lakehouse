@@ -9,7 +9,8 @@ Starts, each in the background with its output in build/demo_logs/:
 waits until all three answer, then opens the start page (build/demo_start.html, made
 fresh each time) in the default browser. Open that file in a browser, not in an editor:
 VS Code shows it as HTML source. Ctrl+C stops all three. A service that is already
-running on its port is used as it is and left running afterwards.
+running on its port is used as it is and left running afterwards. Works on Linux, macOS
+and Windows.
 
 The start page opens each step in a new tab: the risk index, sector Q explained (the
 dashboard reads ?group=Q), the lineage of gold_risk_index.relative_risk, Dagster's asset
@@ -21,6 +22,7 @@ Usage
 -----
     .venv/bin/python -m tools.demo                # start, open the page, Ctrl+C to stop
     .venv/bin/python -m tools.demo --no-browser   # start only; open build/demo_start.html yourself
+    (Windows: .venv\\Scripts\\python -m tools.demo)
 """
 from __future__ import annotations
 
@@ -44,6 +46,7 @@ LOGS = OUT / "demo_logs"
 START_PAGE = OUT / "demo_start.html"
 LINEAGE = ROOT / "docs" / "lineage_explorer.html"
 STARTUP_SECONDS = 120          # Dagster needs the longest: it loads the definitions
+WINDOWS = sys.platform == "win32"
 
 
 @dataclass(frozen=True)
@@ -178,9 +181,23 @@ def answers(service: Service) -> bool:
 def start(service: Service) -> subprocess.Popen:
     """Start one service in its own process group, its output in build/demo_logs/."""
     LOGS.mkdir(parents=True, exist_ok=True)
-    log = open(LOGS / f"{service.name.replace(' ', '_')}.log", "w")
+    log = open(LOGS / f"{service.name.replace(' ', '_')}.log", "w", encoding="utf-8")
+    # a group of its own, so stop() reaches the child processes too (Dagster has some);
+    # Windows has no setsid, it has process groups through a creation flag
+    group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS
+             else {"start_new_session": True})
     return subprocess.Popen(service.command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                            env={**os.environ, **(service.env or {})}, start_new_session=True)
+                            env={**os.environ, **(service.env or {})}, **group)
+
+
+def _kill_tree(proc: subprocess.Popen, firmly: bool) -> None:
+    """Stop a process and its children. POSIX: a signal to the process group. Windows has
+    no process-group signals for this: taskkill /T stops the tree (/F: forced)."""
+    if WINDOWS:
+        subprocess.run(["taskkill", "/T", *(["/F"] if firmly else []), "/PID", str(proc.pid)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        os.killpg(proc.pid, signal.SIGKILL if firmly else signal.SIGTERM)
 
 
 def stop(processes: dict[str, subprocess.Popen]) -> None:
@@ -188,19 +205,22 @@ def stop(processes: dict[str, subprocess.Popen]) -> None:
     processes), first politely, then firmly."""
     for proc in processes.values():
         if proc.poll() is None:
-            os.killpg(proc.pid, signal.SIGTERM)
+            _kill_tree(proc, firmly=False)
     deadline = time.time() + 15
     for proc in processes.values():
         try:
             proc.wait(timeout=max(0.1, deadline - time.time()))
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
+            _kill_tree(proc, firmly=True)
 
 
 def open_in_browser(path: Path) -> None:
     """Open a local page in the default browser. Not through $BROWSER first (Python's
     webbrowser does that): in an editor's terminal it can point at the editor, which shows
     an HTML file as source code."""
+    if WINDOWS:
+        os.startfile(path)                  # the program Windows opens .html files with
+        return
     opener = {"linux": "xdg-open", "darwin": "open"}.get(sys.platform)
     if opener and shutil.which(opener):
         subprocess.Popen([opener, str(path)], stdout=subprocess.DEVNULL,
@@ -219,8 +239,10 @@ def main() -> int:
     args = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)      # progress shows at once, also in a log
     # stopped by a signal instead of Ctrl+C (kill, a closed terminal): clean up the same way
-    for sig in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(sig, _interrupt)
+    # (Windows has no SIGHUP)
+    for sig in (signal.SIGTERM, getattr(signal, "SIGHUP", None)):
+        if sig is not None:
+            signal.signal(sig, _interrupt)
     if not (ROOT / "lakehouse" / "gold").exists():
         print("No gold tables yet: run the pipeline first (INSTRUCTIONS.md, section 2).")
         return 1
@@ -252,7 +274,8 @@ def main() -> int:
         # a printed path is a link in VS Code's terminal that opens the file in the editor
         # (HTML source); this says how to open it in a browser instead
         print(f"\nStart page, to open in a browser: {page.as_uri()}\n"
-              f"  (if it didn't open: xdg-open {page.relative_to(ROOT)}; macOS: open ...)")
+              f"  (if it didn't open: xdg-open {page.relative_to(ROOT)}; macOS: open ...;"
+              f" Windows: start ...)")
         print("Ctrl+C stops everything this command started.")
         while True:
             time.sleep(1)
