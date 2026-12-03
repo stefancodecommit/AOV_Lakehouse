@@ -1564,6 +1564,9 @@ Later, as each part is built:
       hidden the first time because an earlier assertion in that test stopped it. Now
       `.as_posix()`; the tests and code were searched for other copies (none left that
       compare a relative name)
+      **Third run (commit 6c13ed3): passed on Windows** (reported by the author,
+      2026-12-03): all 424 tests on Linux and Windows, lint and the Docker build.
+      "Runs on Windows" in INSTRUCTIONS.md is now checked by CI, not a claim
 
 ### pandas 3 (not supported; dropped from the open work 2026-11-19)
 - What it would take: make the code work with pandas 3 (text columns are Arrow strings by default), then
