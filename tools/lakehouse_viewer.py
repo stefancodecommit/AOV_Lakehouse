@@ -55,7 +55,7 @@ def lakehouse_tables(root: Path) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {layer: [] for layer in LAYERS}
     for log in root.rglob("_delta_log"):
         rel = log.parent.relative_to(root)
-        out[rel.parts[0] if rel.parts[0] in LAYERS[:3] else "other"].append(str(rel))
+        out[rel.parts[0] if rel.parts[0] in LAYERS[:3] else "other"].append(rel.as_posix())   # "/" also on Windows: URLs use it
     return {layer: sorted(names) for layer, names in out.items()}
 
 

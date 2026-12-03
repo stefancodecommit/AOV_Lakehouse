@@ -1547,6 +1547,18 @@ Later, as each part is built:
       its notes (only those two text runs changed; checked with a render of the slide);
       the report exported again (4,944 words, unchanged). The KVK test that writes a
       CSV with \r\n on purpose now passes `newline=""`, so Windows does not make it \r\r\n
+      **First run on GitHub (2026-12-03, commit d7c372f): Windows failed, 9 of 424.**
+      Linux, lint and Docker passed. The main cause was a real bug, not only in the tests:
+      table names were made with `str(path.relative_to(...))`, which gives `silver\t` on
+      Windows. So the viewer did not find `?table=silver/kvk_company` (the demo's link),
+      and the backup manifest and maintenance report had backslash names. Now
+      `.as_posix()` everywhere a table name is made: `tools/backup.py` (manifest and
+      archive names), `tools/maintenance.py`, `tools/lakehouse_viewer.py`, and
+      `tools/inspect_lakehouse.py` (three places, not caught by a test but the same
+      pattern). The tests: a `file:///D:/...` link is turned into a path with
+      `url2pathname`; the Linux browser test also sets `demo.WINDOWS` to False;
+      `/somewhere/else.zip` is built from the drive, as in `test_project_path`. Still
+      424 tests (no new ones), so the documents and slide keep their number
 
 ### pandas 3 (not supported; dropped from the open work 2026-11-19)
 - What it would take: make the code work with pandas 3 (text columns are Arrow strings by default), then

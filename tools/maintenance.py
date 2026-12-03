@@ -194,7 +194,7 @@ def optimize_and_vacuum(dry_run: bool = False, root: Path | None = None) -> dict
                  if (path / f).exists()]
         if stale and not dry_run:
             dt.vacuum(retention_hours=hours, dry_run=False, enforce_retention_duration=False)
-        out[str(path.relative_to(root or paths.lakehouse().root))] = len(stale)
+        out[path.relative_to(root or paths.lakehouse().root).as_posix()] = len(stale)
     return out
 
 

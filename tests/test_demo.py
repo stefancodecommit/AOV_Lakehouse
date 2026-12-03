@@ -3,6 +3,7 @@ exists, and the dashboard and viewer open what a link asks for."""
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from urllib.request import url2pathname
 
 from streamlit.testing.v1 import AppTest
 
@@ -36,7 +37,8 @@ def test_every_link_points_at_something_that_exists():
     for url in links():
         u = urlparse(url)
         if u.scheme == "file":
-            assert Path(u.path).exists() and u.fragment in explorer_ids, url
+            # url2pathname: /D:/a/... -> D:\a\... on Windows, unchanged elsewhere
+            assert Path(url2pathname(u.path)).exists() and u.fragment in explorer_ids, url
         elif u.port == 8501:
             assert u.path.strip("/") in pages, url
         elif u.port == 8502:
@@ -91,6 +93,7 @@ def test_the_start_page_opens_in_the_default_browser_not_via_browser_setting(mon
     import subprocess
     calls = []
     monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(demo, "WINDOWS", False)
     monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
     monkeypatch.setattr(subprocess, "Popen", lambda cmd, **kw: calls.append(cmd))
     monkeypatch.setenv("BROWSER", "/some/editor/helper")

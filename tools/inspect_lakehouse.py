@@ -124,7 +124,7 @@ def leftover_tables(root: Path, layers=("silver", "gold")) -> list[str]:
     out = []
     for layer in layers:
         for path in find_tables(root / layer):
-            name = str(path.relative_to(root / layer))
+            name = path.relative_to(root / layer).as_posix()
             if not name.startswith("_") and name not in expected[layer]:
                 out.append(f"{layer}/{name}: no pipeline writes this table any more (stale "
                            f"data); delete the folder {path}")
@@ -213,7 +213,7 @@ def main() -> int:
         else:
             print(f"  {'table':<44}{'rows':>10}{'ver':>5}  {'periods':<21}{'latest ingest':<17} notes")
         for path in tables:
-            name = str(path.relative_to(root / layer))
+            name = path.relative_to(root / layer).as_posix()
             try:
                 t = summarize(path)
             except Exception as e:
@@ -230,7 +230,7 @@ def main() -> int:
                 problems.append(f"{layer}/{name}: {t['unknown_keys']} rows with keys missing "
                                 "from the code list (map_characteristic member_type = 'unknown')")
 
-        present = {str(p.relative_to(root / layer)) for p in tables}
+        present = {p.relative_to(root / layer).as_posix() for p in tables}
         if layer == "bronze":
             missing = [n for n in expected_bronze_names() if n not in present]
             for n in missing:

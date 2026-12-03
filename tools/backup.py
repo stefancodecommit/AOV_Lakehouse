@@ -77,7 +77,7 @@ def _manifest(lakehouse: Path) -> dict:
     tables = {}
     for path in _delta_tables(lakehouse):
         dt = DeltaTable(str(path))
-        tables[str(path.relative_to(lakehouse))] = {"version": dt.version(),
+        tables[path.relative_to(lakehouse).as_posix()] = {"version": dt.version(),
                                                     "files": len(dt.file_uris())}
     return {"created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "tables": tables}
@@ -121,7 +121,7 @@ def create(backup_dir: Path | None = None, keep: int | None = None,
                 continue
             for f in _files(root):
                 try:
-                    tar.add(f, arcname=f"{name}/{f.relative_to(root)}")
+                    tar.add(f, arcname=f"{name}/{f.relative_to(root).as_posix()}")
                 except FileNotFoundError:         # removed while the backup ran (vacuum)
                     log.warning("skipped %s: removed during the backup", f)
         data = json.dumps(manifest, indent=2).encode()

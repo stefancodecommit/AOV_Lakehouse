@@ -109,7 +109,8 @@ def test_bare_file_name_is_looked_up_in_the_inbox(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)                    # not the inbox
     assert k.resolve_path("kvk.zip") == path.resolve()
     assert k.verify("kvk.zip")["status"] == "PASSED"
-    assert k.resolve_path("'/somewhere/else.zip'") == Path("/somewhere/else.zip")
+    elsewhere = Path(tmp_path.anchor) / "somewhere" / "else.zip"   # absolute, also on Windows
+    assert k.resolve_path(f"'{elsewhere}'") == elsewhere
 
 
 
