@@ -331,8 +331,33 @@ the KVK chat agent (its 7B model needs ~5 GB). On Docker Desktop, set this under
 but not the agent). Disk: ~1.3 GB for the image, the lakehouse (section 4), and ~4.7 GB
 for the agent's model; the Ollama image itself is ~9 GB (it includes GPU libraries).
 
+How you build the image depends on why you run it:
+
+- **To try it out or review it** (once, on the code you downloaded or cloned): build it
+  plainly. `docker compose up -d` even builds it by itself the first time.
+
+  ```bash
+  docker compose build
+  ```
+
+- **To keep it running as the developer** (rebuilding after each code change, the
+  lakehouse kept for months): label the image with the commit you have checked out.
+
+  ```bash
+  docker compose build --build-arg CODE_VERSION=$(git rev-parse --short HEAD)
+  ```
+
+  The shell runs `git rev-parse` first and passes its output, e.g. `3664c10`; the
+  Dockerfile stores it in the image, because there is no git inside a container. The
+  run log then shows which commit built each table (`python -m tools.inspect_lakehouse`),
+  and silver KVK skips its rebuild (1.9M rows) while neither its inputs nor the code have
+  changed. Without the label, the version is `unknown`: everything works, but silver KVK
+  rebuilds on every run, because it can't tell whether the code changed. Don't type a
+  hash by hand: a wrong one would claim the tables were built by other code.
+
+Then, the same for both:
+
 ```bash
-docker compose build --build-arg CODE_VERSION=$(git rev-parse --short HEAD)   # after a code change
 docker compose up -d                       # start: Dagster http://localhost:3000, dashboard http://localhost:8501
 docker compose ps                          # what is running
 docker compose logs -f dagster-daemon      # follow the pipeline runs (Ctrl+C stops following, not the run)

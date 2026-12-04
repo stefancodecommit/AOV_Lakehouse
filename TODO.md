@@ -772,6 +772,17 @@ The one change:
       addition and the 11 misses). Report exported again: 4,975 words. Not changed: the
       README's "Start here" and the executive summary (they state the result, which
       still holds)
+- [x] **Docker: building from the reviewer's or the developer's point of view**
+      (2026-12-04, the author's question: "where do I see the code version, and why is
+      the build arg in the instructions if it isn't needed?"). INSTRUCTIONS.md §6 gave
+      only `docker compose build --build-arg CODE_VERSION=$(git rev-parse --short HEAD)`,
+      unexplained. Now two cases: to try it out or review it, plain `docker compose
+      build`; to keep it running as the developer, the build arg, with what it does (the
+      shell runs git first; the image stores the hash because a container has no git;
+      the run log shows it in `tools.inspect_lakehouse`; silver KVK can skip its
+      rebuild) and what `unknown` costs (silver KVK rebuilds every run). Considered (the
+      author's suggestion): the latest hash written in the text. Not done: it would be out of date at the next commit, and a
+      wrong hash would claim the tables were built by other code
 
 ## First real run (done 2026-10-05)
 
