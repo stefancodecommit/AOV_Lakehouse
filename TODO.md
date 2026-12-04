@@ -1458,6 +1458,19 @@ Run: `docker compose up -d` (Dagster http://localhost:3000, dashboard :8501)
       the bronze and orchestration READMEs and the root README's folder overview.
       No README proposed for `tools/` and `pipeline/common/`: INSTRUCTIONS.md and the
       docstrings already cover them (the author asked only for `checks/`)
+- [x] **How a test run works, and how a setting reaches the code** (2026-12-04, at the
+      author's request: "this makes it easier for a reviewer to understand").
+      tests/README.md: a new section "How a test run works" (pytest builds the list from
+      `tests/` by name, keeps what the command line selects, runs each test with the
+      fixtures of conftest.py; parametrized tests are several entries; what starts a
+      run: by hand or GitHub Actions on every push, Ubuntu and Windows, not on a local
+      commit), and "Run part of it" as a table of commands and what runs, with
+      `--collect-only` to see the list. Counts left out on purpose: they change with
+      every test (the totals stay where `test_doc_numbers.py` checks them). README.md,
+      "Configuration": the order config.yaml < config.local.yaml < LAKEHOUSE__ variables,
+      one `settings` dictionary, misspelled names refused, and folders looked up at run
+      time through `pipeline/common/paths.py` (why the tests need only three settings).
+      How a pipeline run is started stays in INSTRUCTIONS.md (sections 2, 3 and 5)
 
 ## Known issues
 - [x] deltalake aborts at interpreter exit ("terminate called without an active

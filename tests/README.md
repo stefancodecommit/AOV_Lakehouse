@@ -55,10 +55,43 @@ same suite runs on every push in GitHub Actions, on a clean Python 3.12.
   the requirements, this file) states a different number of tests than there are, and
   names the files to update.
 
+## How a test run works
+
+Every time it runs, pytest does three things:
+
+1. **It builds the full list.** It looks in `tests/` (set in [`pytest.ini`](../pytest.ini)),
+   opens every file named `test_*.py`, and lists every function in it whose name starts
+   with `test_`. Each gets an ID, `file::function`, for example
+   `tests/test_reference.py::test_first_load_writes_every_row_as_text`. Other functions
+   in those files, such as `xlsx()` or `upload()`, are helpers the tests call; they are
+   not on the list. A test marked `@pytest.mark.parametrize` runs once per set of inputs,
+   so it is several entries (IDs ending in `[...]`); that is why there are more tests
+   than `def test_` lines.
+2. **It keeps the entries that match what you typed** (next section). With no arguments,
+   `pytest.ini` adds `-m "not live"`, so only the live CBS test is left out.
+3. **It runs what is left, one test at a time.** [`conftest.py`](conftest.py) is loaded
+   automatically and prepares each test: a test asks for a *fixture* by naming it as a
+   parameter (`tmp_path` gives it a fresh temporary folder), and fixtures marked
+   `autouse` run for every test, such as the isolation described under "Safety nets".
+   Afterwards every temporary change is undone, and pytest reports each failure and a
+   summary.
+
+What starts a run: you, with `.venv/bin/pytest`, or GitHub Actions on every push and pull
+request ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml): lint, then the
+tests, on Ubuntu and on Windows). Nothing runs them automatically on a local commit.
+
 ## Run part of it
 
-```bash
-.venv/bin/pytest tests/test_gold.py                         # one file
-.venv/bin/pytest tests/test_gold.py -k risk                 # tests whose name contains "risk"
-.venv/bin/pytest -x                                         # stop at the first failure
-```
+The command line only chooses which entries of the list run:
+
+| You type | What runs |
+|---|---|
+| `.venv/bin/pytest` | every test, except those marked `live` |
+| `.venv/bin/pytest tests/test_gold.py` | the tests in that file |
+| `.venv/bin/pytest -k unlogged` | the tests whose name contains "unlogged", in any file |
+| `.venv/bin/pytest "tests/test_gold.py::test_risk_index_history_is_the_quarterly_ratio"` | exactly that test |
+| `.venv/bin/pytest -m live` | only the tests marked `live` (the real CBS API; needs internet) |
+| `.venv/bin/pytest -x` | everything, but stop at the first failure |
+
+To see which tests a command would run without running them, add `--collect-only`, for
+example `.venv/bin/pytest -k unlogged --collect-only`: it prints their IDs and a count.

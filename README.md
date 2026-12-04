@@ -341,9 +341,25 @@ Compose ([§6](INSTRUCTIONS.md#6-run-everything-in-docker)); for the live demo,
 
 All settings are in [`config.yaml`](config.yaml): paths, the CBS tables and start year, the
 KVK and crosswalk URLs, the Ollama model, the risk-index thresholds, schedules and
-retention. Override them without editing the file, in `config.local.yaml` (not in git) or
-with environment variables such as `LAKEHOUSE__CBS__START_YEAR=2022`. A misspelled setting
-name stops the script with an error instead of being ignored.
+retention.
+
+**How a setting reaches the code.** Every script imports
+[`pipeline/common/config.py`](pipeline/common/config.py), which reads the settings once,
+when the script starts, in this order (a later source wins):
+
+1. `config.yaml` (or the file named in the environment variable `LAKEHOUSE_CONFIG`)
+2. `config.local.yaml` next to it, if there is one (not in git): your own overrides
+3. environment variables `LAKEHOUSE__<SECTION>__<KEY>`, e.g. `LAKEHOUSE__CBS__START_YEAR=2022`
+   for `start_year` under `cbs:` (Docker Compose sets the Ollama address this way)
+
+The result is one dictionary, `settings`, that the modules read, e.g.
+`settings["cbs"]["start_year"]`. An override may only use a name that exists in
+`config.yaml`, so a misspelled setting stops the script with an error instead of being
+ignored. Folders are looked up when the code runs, not when a module is imported: the
+code asks [`pipeline/common/paths.py`](pipeline/common/paths.py) (`lakehouse().gold`), which
+reads `paths.lakehouse` from `settings` at that moment. That is how the tests point every
+layer at a temporary folder by changing three settings, and how `run(lakehouse=...)`
+builds in another folder, such as a copy.
 
 ## Known limitations
 
