@@ -43,3 +43,18 @@ def test_for_pure_noise_a_trend_is_followed_by_a_fall_back():
     rows = bt.backtest(t, SETTINGS)
     assert bt.trend_correlation(rows) < -0.2
     assert pytest.approx(rows["relative_risk_next"].mean(), abs=0.05) == 1.0
+
+
+def test_the_baseline_compares_the_band_with_a_naive_above_or_below_1_rule():
+    import pandas as pd
+    rows = pd.DataFrame({
+        "assessment": ["higher", "lower", "around national", "around national", "around national"],
+        "relative_risk": [1.20, 0.80, 1.02, 0.97, 1.00],
+        "relative_risk_next": [1.10, 0.90, 0.98, 0.95, 1.05]})
+    naive, index, around = bt.baseline(rows).to_dict("records")
+    # exactly 1.00 has no side: 4 pairs for the naive rule, one of them missed (1.02 -> 0.98)
+    assert (naive["pairs"], naive["missed"], naive["share"]) == (4, 1, 0.75)
+    # the band left the uncertain pairs out: higher and lower both held
+    assert (index["pairs"], index["missed"], index["share"]) == (2, 0, 1.0)
+    # the naive rule's miss is among the pairs the index calls around national
+    assert (around["pairs"], around["missed"], around["share"]) == (2, 1, 0.5)

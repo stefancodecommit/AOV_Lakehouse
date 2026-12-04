@@ -341,7 +341,7 @@ datakwaliteitsstatistieken toont.
 
 ### 4.3 Testen en validatie
 
-Er zijn **424 geautomatiseerde tests**, van vier soorten:
+Er zijn **425 geautomatiseerde tests**, van vier soorten:
 
 - **eenheidstests** op de logica (codes ontleden, controles, de berekening van de
   risico-index) met kleine, zelfgemaakte gegevens waarvan het juiste antwoord vooraf
@@ -446,10 +446,12 @@ verklaring:
 - **Het oordeel houdt stand, de trend voorspelt niet.** Een terugtoets bouwde de index
   voor 13 eerdere kwartalen met alleen de definitieve cijfers tot dat moment (494
   combinaties): een sector die *hoger* of *lager* scoorde, lag een jaar later in alle
-  gevallen nog aan dezelfde kant van landelijk. Een stijgende trend zette zich niet vaker
-  voort dan een stabiele (44% tegen 45%), en met alleen definitieve cijfers dalen ineens
-  landbouw en cultuur, sport en recreatie, die met alle cijfers stabiel zijn. Een trend is
-  een aanleiding om te kijken, geen voorspelling.
+  gevallen nog aan dezelfde kant van landelijk. Dat komt vooral doordat verzuim per sector
+  weinig verandert: zonder bandbreedte (boven 1 is hoger) klopt 98%. Alle missers vallen
+  in *rond landelijk*: de bandbreedte wijst dus de onzekere oordelen aan. Een stijgende
+  trend zette zich niet vaker voort dan een stabiele (44% tegen 45%), en met alleen
+  definitieve cijfers dalen ineens landbouw en cultuur, sport en recreatie, die met alle
+  cijfers stabiel zijn. Een trend is een aanleiding om te kijken, geen voorspelling.
 - **Datakwaliteit KVK.** Bij 90% van de actieve bedrijven is de sector eenduidig; de rest
   is gemarkeerd. De 381.513 identieke rijen zijn bewaard: zonder KVK-nummer is niet vast te
   stellen of het dubbelingen zijn.
@@ -561,7 +563,7 @@ De antwoorden op de deelvragen:
 
 Als dataproduct voldoet de oplossing aan alle *must*-eisen: zij haalt de gegevens
 automatisch en zonder dubbelingen op, controleert ze op elke laag, maakt elk getal
-herleidbaar en uitlegbaar, en is aangetoond met 424 tests. Daarmee verschuift het werken
+herleidbaar en uitlegbaar, en is aangetoond met 425 tests. Daarmee verschuift het werken
 met deze cijfers van incidenteel handwerk naar een herhaalbaar en gecontroleerd proces.
 
 ### 6.2 Aanbevelingen

@@ -11,6 +11,10 @@ is then compared with what happened in the next four quarters:
   around national     ... above 1 (no right answer: shows which way it went)
   trend               was the next year's relative risk higher than the anchor's?
 
+A baseline shows what the band adds: a naive rule (relative risk above 1 -> higher, below
+1 -> lower) judged the same way. Absence per sector hardly changes, so the naive rule is
+right almost always as well; the band's value is that it marks the uncertain pairs.
+
 Only final CBS figures are used: provisional figures are revised later, and a backtest
 has to judge a verdict on the figures it would really have been checked against.
 
@@ -91,6 +95,27 @@ def summary(rows: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def baseline(rows: pd.DataFrame) -> pd.DataFrame:
+    """The assessment against a naive rule without the band: relative risk above 1 ->
+    higher, below 1 -> lower. Sector absence hardly changes from year to year, so the naive
+    rule is right almost always too; what the band adds is that the pairs the naive rule
+    gets wrong are the ones it calls "around national". A relative risk of exactly 1 has
+    no side and is left out of the naive rule."""
+    side = np.sign(rows["relative_risk"] - 1)
+    held = side == np.sign(rows["relative_risk_next"] - 1)
+    sided = side != 0
+    around = rows["assessment"] == "around national"
+    out = []
+    for rule, part in [
+            ("naive rule: above or below 1, every pair", sided),
+            ("risk index: higher or lower (band wholly above or below 1)", ~around),
+            ("naive rule, on the pairs the index calls around national", sided & around)]:
+        out.append({"rule": rule, "pairs": int(part.sum()),
+                    "share": held[part].mean() if part.any() else np.nan,
+                    "missed": int((part & ~held).sum())})
+    return pd.DataFrame(out)
+
+
 def trend_correlation(rows: pd.DataFrame) -> float:
     """Correlation between the trend at the anchor and the change over the next year:
     near 0 means the trend says nothing about the next year."""
@@ -112,6 +137,10 @@ if __name__ == "__main__":
     table["share"] = table["share"].map(lambda v: f"{v:.0%}" if pd.notna(v) else "")
     table["mean_change"] = table["mean_change"].map(lambda v: f"{v:+.3f}" if pd.notna(v) else "")
     print(table.to_string(index=False))
+    base = baseline(rows)
+    base["share"] = base["share"].map(lambda v: f"{v:.0%}" if pd.notna(v) else "")
+    print("\nAgainst a naive rule without the band (next year on the same side of national):")
+    print(base.to_string(index=False))
     print(f"\nCorrelation of the trend with the next year's change: {trend_correlation(rows):.2f}")
     print("The anchors overlap, so the pairs are not independent.")
     if args.rows:

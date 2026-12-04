@@ -84,6 +84,13 @@ only: 13 anchor quarters (2021 Q4 – 2024 Q4), 494 anchor-group pairs.
 
 - **The assessment holds:** a group rated *higher* or *lower* stayed on that side of
   national the year after, every time. That is the part to base decisions on.
+- **Against a baseline, the band's value is in marking doubt.** Absence per sector hardly
+  changes (relative risk this year vs next: correlation 0.99), so a naive rule without
+  the band (above 1 → higher, below 1 → lower) is also right in 98% of 489 pairs (a
+  relative risk of exactly 1 has no side). All 11 of its misses are among the 49 pairs
+  the index calls *around national* (78% right there). So the 100% is mostly the data's
+  stability; what the band adds is that it says which verdicts are uncertain
+  (2026-12-04, printed by the same command).
 - **The trend is no forecast.** A *rising* group rose further no more often than a
   *stable* one. Correlation of the trend with the next year's change: +0.12. On pure noise
   the test (`tests/test_backtest.py`) gives a negative value: a chance rise at the end of

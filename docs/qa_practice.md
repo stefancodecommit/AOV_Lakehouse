@@ -19,8 +19,11 @@ analist trekt de conclusie, niet het model.
 berekening klopt. En een terugtoets: voor 13 eerdere kwartalen is de index gebouwd met
 alleen de cijfers tot dat moment. Een sector die *hoger* of *lager* scoorde, lag een jaar
 later in alle 440 gevallen nog aan dezelfde kant van landelijk. Kanttekening: de
-meetmomenten overlappen, dus 100% overschat het bewijs wat.
-*Evidence:* `python -m tools.backtest_risk`; gold's README, "Backtest".
+meetmomenten overlappen, dus 100% overschat het bewijs wat. En eerlijk: verzuim per
+sector verandert weinig, dus een simpele regel zonder bandbreedte (boven 1 is hoger)
+klopt ook in 98%. Alle 11 missers daarvan vallen in *rond landelijk*: de bandbreedte
+voegt toe dat hij zegt welke oordelen onzeker zijn.
+*Evidence:* `python -m tools.backtest_risk` (prints the baseline too); gold's README, "Backtest".
 
 **3. Wat zegt de trend dan?**
 *Antwoord:* Wat er de afgelopen twee jaar gebeurde, niet wat er gaat gebeuren. In de
@@ -140,7 +143,7 @@ risicomanagement, en de vraag of pandas zou schalen, die tot de incrementele opz
 *Evidence:* `docs/genai_use.md`, section 3 (the author's decisions).
 
 **18. Hoe weet je dat de code van de AI klopt?**
-*Antwoord:* Niet op vertrouwen: 424 tests, ook op een schone machine in GitHub Actions; code
+*Antwoord:* Niet op vertrouwen: 425 tests, ook op een schone machine in GitHub Actions; code
 expres kapotgemaakt om te zien of de tests dat merken; resultaten vergeleken op de echte
 data na elke grote wijziging; en vragen als "hoe heb je dat getest?", die een onterecht
 afgevinkt item aan het licht brachten.

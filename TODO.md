@@ -52,6 +52,10 @@ layers keep their names, and "regio" left the silver dimensions in report sectio
 Windows support (2026-12-03, section "Tests and CI"): instructions for PowerShell in
 INSTRUCTIONS.md ("On Windows"), the demo launcher runs on Windows, and GitHub Actions
 runs the tests on Windows too (424 tests).
+A fifth review (2026-12-04, the big picture; section "Fifth review"): nothing structural;
+the backtest got a baseline (a naive rule without the band is right in 98%; all its
+misses are verdicts the index calls *around national*), with two sentences in the report
+(4,975 words) and Q&A question 2 (425 tests).
 
 Still open: nothing for the assignment except the author's part below. The code review
 is finished (section "Code review", 2026-11-11 to 11-13; ERD added 2026-11-19). The second
@@ -679,6 +683,8 @@ words counted per paragraph from the .docx text, unchanged)
       of the slide). Open until submitting, because any later test changes the number again.
       Set again on 2026-11-27: 422 (the tests of the fourth review; rendered and checked)
       Set again on 2026-12-03: 424 (the Windows tests; rendered and checked)
+      Set again on 2026-12-04: 425 (the backtest baseline test of the fifth review;
+      rendered and checked)
 - [ ] If the data or the code changed since: the measured results quoted in the report and
       the Q&A (silver KVK's memory, 1.9M companies, 90% with a sector, 440 backtest cases)
       still match docs/requirements.md (NFR-7) and gold's README ("Backtest").
@@ -730,6 +736,42 @@ words counted per paragraph from the .docx text, unchanged)
       "a recommended best practice but not a requirement". Not renamed: moving the
       tables to gold touches pipeline, lineage, tests, docs and the report for little
       gain. One sentence with the glossary link added to README "The data model"
+      Exported again on 2026-12-04 after the backtest baseline (fifth review): 2 sentences
+      in section 5.1 and 425 tests: 4,975 words (same counting), 25 below the limit
+
+## Fifth review (2026-12-04): the big picture
+
+At the author's request (*"focus on the big picture; if no changes are needed that's fine
+too"*), with Claude. Architecture, layers, configuration and tests: nothing structural
+found after four reviews. Two notes, decided by the author to leave as they are:
+- KVK is the heaviest part (1.9M rows, the LLM agent, the crosswalk, memory tuning) but
+  only feeds `gold_kvk_context`; the risk index takes its business counts from CBS
+  81589NED. Removing it would weaken phase 5 (model integration) more than it would gain;
+  have one sentence ready for "what does KVK add to the answer?"
+- The documentation (~47k words besides this file) is long for ~6k lines of code; the
+  README's 20-minute "Start here" path already handles it.
+
+The one change:
+- [x] **A baseline for the backtest** (2026-12-04). The backtest's "100%: a *higher* or
+      *lower* verdict held a year later in all 440 cases" had nothing to compare with.
+      Measured on the real data: the relative risk correlates 0.99 with its own value a
+      year later, and a naive rule without the band (above 1 -> higher, below 1 -> lower;
+      exactly 1 has no side, 5 pairs left out) is right in 98% of 489 pairs. All 11 of its
+      misses are among the 49 pairs the index calls *around national* (78% right there).
+      So the 100% is mostly the data's stability; the band's value is that it marks the
+      uncertain verdicts. `baseline()` in `tools/backtest_risk.py`, printed by
+      `python -m tools.backtest_risk` under the summary; a test on made-up rows with a
+      known answer in `tests/test_backtest.py` (425 tests). The test count updated in the
+      report, Q&A, GenAI section, requirements, tests/README.md and slide 9 (number and
+      notes; rendered and checked). Slide 7's notes only say the verdict "holds a year
+      later", without 100%: not changed
+- [x] **A sentence or two in the documents** (2026-12-04, right after the baseline):
+      gold's README ("Backtest", a bullet with the numbers), report section 5.1 (two
+      sentences: "Dat komt vooral doordat verzuim per sector weinig verandert ... de
+      bandbreedte wijst dus de onzekere oordelen aan"), Q&A question 2 (the honest
+      addition and the 11 misses). Report exported again: 4,975 words. Not changed: the
+      README's "Start here" and the executive summary (they state the result, which
+      still holds)
 
 ## First real run (done 2026-10-05)
 
