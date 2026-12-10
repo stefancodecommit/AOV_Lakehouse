@@ -1401,6 +1401,11 @@ Run: `DAGSTER_HOME=$PWD/orchestration .venv/bin/dagster dev -f orchestration/def
       without conflicts, `ruff check` clean, 402 tests, pip-audit clean. The whole
       project was also checked after the OS upgrade (tests, pipeline previews, live CBS
       test, report export, Docker build and Compose stack, demo, Ollama): all working
+- [x] **Audit failure** (weekly run 2026-12-07, pip-audit job; image scan passed):
+      30 new advisories for filelock 4.2.1 (an indirect dependency, only in
+      constraints.txt), all fixed in 4.3.0 (released 2026-11-22). Raised the pin to
+      4.3.0. Checked 2026-12-10: `pip-audit` clean (same command as CI), `pip check`
+      no conflicts, `ruff check` clean, 425 tests pass
 - Real runs (2026-10-06): monthly CBS ingest skipped (nothing new), silver + gold built
   with all 12 checks passing, freshness and maintenance jobs succeeded
 - Found while testing: Dagster runs steps in their own process and drops the project

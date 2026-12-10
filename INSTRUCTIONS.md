@@ -471,7 +471,7 @@ docker-compose.yml, since 2026-11-20): raise those by hand, to a tag a few weeks
 
 So far: 2026-10-26, pillow 12.3 → 13.0, filelock 4.0 → 4.2.1 and certifi (streamlit
 1.65 → 1.66.1, because 1.65 doesn't allow pillow 13); 2026-11-09, zlib in the Debian base
-(CVE-2026-85091, fixed by the build-time updates).
+(CVE-2026-85091, fixed by the build-time updates); 2026-12-10, filelock 4.2.1 → 4.3.0.
 
 ### Remove data outside the configuration
 
