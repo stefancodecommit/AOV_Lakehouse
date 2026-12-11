@@ -15,6 +15,8 @@ Design rules (from the data-visualisation guidance used for this project):
   every page offers the numbers as a table too, so no value is reachable only by hover.
   A tooltip says what a value means, not only what it is: a "How to read" line per chart;
   on the risk index also absence vs national, provisional quarters and businesses.
+- Ordered bands (e.g. absence duration) are one hue, light to dark (a sequential ramp),
+  not categorical colours; the step nearest the surface still has 2:1 contrast.
 - Light and dark mode each have their own validated colour steps (not an inverted copy).
 """
 from __future__ import annotations
@@ -26,10 +28,12 @@ import pandas as pd
 PALETTE = {
     "light": {"surface": "#fcfcfb", "ink": "#0b0b0b", "ink2": "#52514e", "muted": "#898781",
               "grid": "#e1e0d9", "axis": "#c3c2b7", "series": ["#2a78d6", "#eb6834", "#1baf7a"],
-              "context": "#898781", "below": "#2a78d6", "mid": "#f0efec", "above": "#e34948"},
+              "context": "#898781", "below": "#2a78d6", "mid": "#f0efec", "above": "#e34948",
+              "ramp": ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]},
     "dark": {"surface": "#1a1a19", "ink": "#ffffff", "ink2": "#c3c2b7", "muted": "#898781",
              "grid": "#2c2c2a", "axis": "#383835", "series": ["#3987e5", "#d95926", "#199e70"],
-             "context": "#898781", "below": "#3987e5", "mid": "#383835", "above": "#e66767"},
+             "context": "#898781", "below": "#3987e5", "mid": "#383835", "above": "#e66767",
+             "ramp": ["#1757ac", "#257de0", "#6aabf1", "#b6d5f8"]},
 }
 FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif"
 BAR = 24            # maximum bar thickness in px
@@ -48,11 +52,13 @@ def colors() -> dict:
     return PALETTE[theme_mode()]
 
 
-def style(chart: alt.Chart | alt.LayerChart, height: int = 320) -> alt.Chart:
+def style(chart: alt.Chart | alt.LayerChart, height: int | None = 320) -> alt.Chart:
     """Common chrome: transparent background, recessive hairline grid and axes,
-    ink-coloured text, the system sans."""
+    ink-coloured text, the system sans. `height=None` for a faceted chart, whose
+    panels size themselves."""
     c = colors()
-    return (chart.properties(height=height, background="transparent")
+    props = {"background": "transparent"} | ({"height": height} if height else {})
+    return (chart.properties(**props)
             .configure_view(stroke=None)
             .configure_axis(gridColor=c["grid"], gridWidth=1, domainColor=c["axis"],
                             tickColor=c["axis"], labelColor=c["muted"], titleColor=c["ink2"],
@@ -276,3 +282,78 @@ def bars(df: pd.DataFrame, label: str, value: str, title: str, fmt: str = ",",
         x=alt.X(f"{value}:Q", title=title),
         tooltip=tooltip),
         max(160, 26 * df[label].nunique()))
+
+
+def differences(df: pd.DataFrame, label: str, group: str, group_order: list[str],
+                unit: str = "percentage points") -> alt.Chart:
+    """Survey measures that differ from national: a bar per measure for the difference
+    (red above, blue below), one panel per `group` (topic) in `group_order`, sorted
+    within it. Panels, not one ranking: a % of absentees and a % of work-related
+    absentees are shares of different groups of people. The tooltip has the interval."""
+    c = colors()
+    d = df.copy()
+    d["side"] = d["diff_from_national"].map(lambda v: "above national" if v > 0
+                                            else "below national")
+    d["interval_text"] = [f"{lo:.1f} – {hi:.1f}" for lo, hi in zip(d["lower_95"], d["upper_95"])]
+    tooltip = _note(d, [alt.Tooltip(f"{label}:N", title="Measure"),
+                        alt.Tooltip(f"{group}:N", title="Topic"),
+                        alt.Tooltip("value:Q", title="Value", format=".1f"),
+                        alt.Tooltip("interval_text:N", title="95% interval"),
+                        alt.Tooltip("national_value:Q", title="National", format=".1f"),
+                        alt.Tooltip("diff_from_national:Q", title="Difference", format="+.1f")],
+                    "The whole 95% interval lies above or below the national value, so the "
+                    "difference is beyond the margin of error.")
+    base = alt.Chart(d)
+    bar = base.mark_bar(size=min(BAR, 16), cornerRadiusEnd=4).encode(
+        y=alt.Y(f"{label}:N", title=None, axis=alt.Axis(labelLimit=280),
+                sort=alt.EncodingSortField(field="diff_from_national", order="descending")),
+        x=alt.X("diff_from_national:Q", title=f"Difference from national ({unit})",
+                axis=alt.Axis(format="+.0f")),
+        color=alt.Color("side:N", legend=None, scale=alt.Scale(
+            domain=["below national", "above national"], range=[c["below"], c["above"]])),
+        tooltip=tooltip)
+    zero = base.mark_rule(color=c["axis"]).encode(x=alt.datum(0))
+    # a fixed panel width: a faceted chart cannot stretch to its container in Vega-Lite
+    chart = alt.layer(bar, zero).properties(height=alt.Step(22), width=480).facet(
+        row=alt.Row(f"{group}:N", sort=group_order, title=None,
+                    header=alt.Header(labelOrient="top", labelAnchor="start", labelAngle=0,
+                                      labelFont=FONT, labelFontSize=13, labelColor=c["ink2"],
+                                      labelPadding=4)),
+        spacing=12).resolve_scale(y="independent")
+    return style(chart, None)
+
+
+def duration_bars(df: pd.DataFrame, label: str, band: str, value: str, order: list[str],
+                  note: str | None = None) -> alt.Chart:
+    """100% stacked bars, one per row of `label` (the group and national), for ordered
+    bands (shortest to longest) in a one-hue ramp; a 2px surface gap between segments.
+    The share in each segment is written on it when it is wide enough."""
+    c = colors()
+    d = df.copy()
+    d["band_order"] = d[band].map({b: i for i, b in enumerate(order)})
+    d["share"] = d[value] / d.groupby(label)[value].transform("sum")
+    tooltip = _note(d, [alt.Tooltip(f"{label}:N", title="Group"),
+                        alt.Tooltip(f"{band}:N", title="Latest absence lasted"),
+                        alt.Tooltip(f"{value}:Q", title="% of absentees", format=".1f")], note)
+    rows = list(dict.fromkeys(d[label]))
+    base = alt.Chart(d).encode(
+        y=alt.Y(f"{label}:N", title=None, sort=rows, axis=alt.Axis(labelLimit=260)),
+        x=alt.X(f"{value}:Q", stack="normalize", title="Share of employees with absence",
+                axis=alt.Axis(format="%")),
+        order=alt.Order("band_order:Q"))
+    bar = base.mark_bar(size=BAR, stroke=c["surface"], strokeWidth=2).encode(
+        color=alt.Color(f"{band}:N", title="Latest absence lasted", sort=order,
+                        scale=alt.Scale(domain=order, range=c["ramp"][:len(order)])),
+        tooltip=tooltip)
+    # the value at the end of each segment; small segments (under 6%) stay unlabelled,
+    # the tooltip and the table have them. Text is ink on the light steps and the
+    # surface colour on the dark ones (light mode: steps 2-4 are dark; dark mode: step 4
+    # is light)
+    light = theme_mode() == "light"
+    on_dark = (alt.datum.band_order >= 1) if light else (alt.datum.band_order < 3)
+    text = base.transform_filter(alt.datum.share >= 0.06).mark_text(
+        align="right", dx=-6, fontSize=12).encode(
+        text=alt.Text(f"{value}:Q", format=".0f"),
+        color=alt.condition(on_dark, alt.value(c["surface"] if light else c["ink"]),
+                            alt.value(c["ink"] if light else c["surface"])))
+    return style(alt.layer(bar, text), 40 * len(rows) + 30)

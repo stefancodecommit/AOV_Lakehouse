@@ -1308,6 +1308,27 @@ Run: `.venv/bin/streamlit run dashboard/app.py`
       line `--server.address 0.0.0.0` takes precedence (checked), and the port is
       published on 127.0.0.1 only. Test: `test_dashboard_is_reachable_from_this_machine_only`
       (fails when the address is changed, checked)
+- [x] *Behind the numbers* with less text (done 2026-12-11): the page was mostly bullet
+      lists (23 bullets for Q in 2025) and a five-line caption. Now, top to bottom:
+      - three tiles that answer the page's question: more people absent (share absent),
+        longer absences (working days of the latest absence), more work-related (mainly +
+        partly caused by work; the sum has no interval, so its verdict comes from the
+        two parts and is only higher or lower when both differ the same way)
+      - one line: "23 of 39 measures differ; about 2 would by chance alone"
+      - a chart of every percentage that differs (`charts.differences`): red above, blue
+        below, one panel per topic, because each topic is a share of a different group
+      - the latest absence's duration as two 100% bars, the group and national
+        (`charts.duration_bars`), with an ordinal blue ramp (four ordered bands; the
+        palette has only three categorical colours). Ramp steps from the reference
+        palette's ordinal guidance; contrast of the lightest step against the surface
+        checked in Python (light 2.0:1, dark 2.5:1), the validator script not run (no
+        Node.js)
+      - the measure names in English (`MEASURES` in `views/profile.py`); the table keeps
+        CBS's Dutch name next to it
+      Checked: the page renders for a sector and a size class on real data (AppTest),
+      `tests/test_dashboard.py` passes. Not checked: the charts as images (headless
+      Firefox gave no screenshot); look at them in the browser
+      - [ ] Look at the two new charts in light and dark mode
 
 ## 5. Orchestration (Dagster) (built 2026-10-06: `orchestration/`)
 Run: `DAGSTER_HOME=$PWD/orchestration .venv/bin/dagster dev -f orchestration/definitions.py`

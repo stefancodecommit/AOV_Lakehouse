@@ -16,7 +16,7 @@ and turns them into pages that answer the main question: which company character
 | Risk index | [`views/risk.py`](views/risk.py) | Which sectors and size classes are above national, how stable (the band), which are rising; one group explained in a sentence and over time |
 | Sectors | [`views/sectors.py`](views/sectors.py) | Sectors ranked against national per SBI level; one sector over time |
 | Size classes | [`views/sizes.py`](views/sizes.py) | Absence per size class; the survey's share absent with 95% intervals |
-| Behind the numbers | [`views/profile.py`](views/profile.py) | Which survey measures (frequency, duration, work-related causes) differ from national beyond the margin of error |
+| Behind the numbers | [`views/profile.py`](views/profile.py) | More people absent, longer absences or more work-related absence than nationally (three tiles); every survey percentage that differs beyond the margin of error, per topic; how long the latest absence lasted against national |
 | Context | [`views/context.py`](views/context.py) | Businesses per sector and size band (CBS); active BVs/NVs and company age (KVK) |
 | Data dictionary | [`views/dictionary.py`](views/dictionary.py) | Every gold table and column, read from the tables |
 

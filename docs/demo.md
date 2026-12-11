@@ -72,8 +72,9 @@ kijken, geen voorspelling."
 - Read the explanation sentence aloud (41% more absence, stable, 87% run by natural
   persons).
 - The chart below: the quarterly relative risk around 1.4, with the national line at 1.00.
-- Optional, if time: page *Behind the numbers*, sector Q: what differs beyond the margin
-  of error.
+- Optional, if time: page *Behind the numbers*, sector Q: the three tiles (more absent,
+  longer, more work-related: all three higher) and the chart of what differs beyond the
+  margin of error (infection at work twice the national share).
 
 **Zeggen:** "Elk getal wordt in één zin uitgelegd, zodat de analist het met vertrouwen aan
 de manager kan doorgeven. De lijn laat zien dat de zorg al twee jaar ongeveer 40% boven
