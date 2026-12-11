@@ -1328,7 +1328,8 @@ Run: `.venv/bin/streamlit run dashboard/app.py`
       Checked: the page renders for a sector and a size class on real data (AppTest),
       `tests/test_dashboard.py` passes. Not checked: the charts as images (headless
       Firefox gave no screenshot); look at them in the browser
-      - [ ] Look at the two new charts in light and dark mode
+      - [x] Look at the two new charts in light and dark mode (checked by the author in
+        the browser, 2026-12-11, after the fix below)
       - Author's review (2026-12-11): the duration chart was too small to read, labels
         overlapping on the legend and the x-axis. Cause: a one-row legend (title + four
         long band names) wider than the chart; Vega's fit takes that width from the plot.
