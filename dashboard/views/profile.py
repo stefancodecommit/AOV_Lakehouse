@@ -8,8 +8,8 @@ below the national value.
 
 Top to bottom: three tiles answer the page's question (more people absent, longer
 absences, more work-related?); a chart shows every percentage that differs, per topic;
-a bar shows how long the latest absence lasted against national; then one topic at a
-time with its intervals. CBS names the measures in Dutch; MEASURES gives the English
+a bar shows how long the latest absence lasted against national; the table has every
+measure with its interval. CBS names the measures in Dutch; MEASURES gives the English
 name shown (the table keeps the original too).
 """
 import pandas as pd
@@ -106,6 +106,7 @@ WORK_PARTLY = "Ja, voor een deel gevolg van mijn werk"
 DURATION = "Werknemers met verzuim in afgelopen jaar / Duur meest recente verzuimgeval"
 BANDS = ["1 tot 5 werkdagen", "5 tot 20 werkdagen", "20 tot 210 werkdagen",
          "210 werkdagen of meer"]
+BAND_SHORT = dict(zip(BANDS, ["1–5 days", "5–20 days", "20–210 days", "210+ days"]))
 
 
 def side(r) -> str:
@@ -193,15 +194,16 @@ if not pct.empty:
                     theme=None)
     st.caption("Red: more than nationally, blue: less. Each topic is a share of a different "
                "group (all employees, absentees, work-related absentees, women), so compare "
-               "bars within a topic. Averages (times, days) are under *Per topic*.")
+               "bars within a topic. Averages (times, days) are in the table below.")
 
 # --- how long the latest absence lasted, against national
 dur = rows[(rows["topic_group"] == DURATION) & rows["measure_title"].isin(BANDS)]
 if len(dur) == len(BANDS):
     st.subheader("How long the latest absence lasted")
+    dur = dur.assign(band=dur["measure_title"].map(BAND_SHORT))
     both = pd.concat([dur.assign(row=pick), dur.assign(row="National", value=dur["national_value"])])
-    order = [MEASURES[b] for b in BANDS]
-    st.altair_chart(charts.duration_bars(both, "row", "measure", "value", order,
+    order = list(BAND_SHORT.values())
+    st.altair_chart(charts.duration_bars(both, "row", "band", "value", order,
                                          note="% of employees with absence in the year, by how "
                                               "long their latest absence lasted."),
                     width="stretch", theme=None)
@@ -210,27 +212,6 @@ if len(dur) == len(BANDS):
     st.caption(("Beyond the margin of error: " + "; ".join(real) + ". " if real else
                 "No band differs from national beyond the margin of error. ")
                + "Long absences weigh most for income protection.")
-
-# --- one topic at a time, each measure with its interval
-st.subheader("Per topic")
-available = [g for g in TOPICS if g in set(rows["topic_group"])]
-topic = st.selectbox("Topic", available, format_func=TOPICS.get)
-tr = rows[rows["topic_group"] == topic].sort_values("value", ascending=False)
-if set(tr["unit"]) != {"%"}:
-    # different units (number of times, number of days): one figure each, not one axis
-    cols = st.columns(len(tr))
-    for col, r in zip(cols, tr.itertuples()):
-        col.metric(r.measure, f"{r.value:.1f}",
-                   delta=f"{r.diff_from_national:+.1f} vs national ({r.national_value:.1f})",
-                   delta_color="inverse",
-                   help=f"95% interval {r.lower_95:.1f} - {r.upper_95:.1f} ({r.unit}). "
-                        + ("Differs from national." if r.differs_from_national
-                           else "Within the margin of error."))
-else:
-    st.altair_chart(charts.intervals(tr, "measure", "Measure", "% of employees"),
-                    width="stretch", theme=None)
-    st.caption("Dot = estimate, line = 95% interval, dark tick = national value. Blue: the "
-               "whole interval lies above or below the national value.")
 
 common.table_view(rows[["topic", "measure", "measure_title", "unit", "value", "lower_95",
                         "upper_95", "national_value", "differs_from_national", "direction",

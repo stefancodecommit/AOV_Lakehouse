@@ -327,23 +327,26 @@ def duration_bars(df: pd.DataFrame, label: str, band: str, value: str, order: li
                   note: str | None = None) -> alt.Chart:
     """100% stacked bars, one per row of `label` (the group and national), for ordered
     bands (shortest to longest) in a one-hue ramp; a 2px surface gap between segments.
-    The share in each segment is written on it when it is wide enough."""
+    The share in each segment is written on it when it is wide enough. Keep the band
+    names short: a legend wider than the chart takes its width from the plot (Vega's
+    fit), which squeezed the bars and made the axis labels overlap."""
     c = colors()
     d = df.copy()
     d["band_order"] = d[band].map({b: i for i, b in enumerate(order)})
     d["share"] = d[value] / d.groupby(label)[value].transform("sum")
     tooltip = _note(d, [alt.Tooltip(f"{label}:N", title="Group"),
-                        alt.Tooltip(f"{band}:N", title="Latest absence lasted"),
+                        alt.Tooltip(f"{band}:N", title="Latest absence lasted (working days)"),
                         alt.Tooltip(f"{value}:Q", title="% of absentees", format=".1f")], note)
     rows = list(dict.fromkeys(d[label]))
     base = alt.Chart(d).encode(
         y=alt.Y(f"{label}:N", title=None, sort=rows, axis=alt.Axis(labelLimit=260)),
         x=alt.X(f"{value}:Q", stack="normalize", title="Share of employees with absence",
-                axis=alt.Axis(format="%")),
+                axis=alt.Axis(format="%", tickCount=5)),
         order=alt.Order("band_order:Q"))
     bar = base.mark_bar(size=BAR, stroke=c["surface"], strokeWidth=2).encode(
-        color=alt.Color(f"{band}:N", title="Latest absence lasted", sort=order,
-                        scale=alt.Scale(domain=order, range=c["ramp"][:len(order)])),
+        color=alt.Color(f"{band}:N", title=None, sort=order,
+                        scale=alt.Scale(domain=order, range=c["ramp"][:len(order)]),
+                        legend=alt.Legend(columns=len(order), symbolType="square")),
         tooltip=tooltip)
     # the value at the end of each segment; small segments (under 6%) stay unlabelled,
     # the tooltip and the table have them. Text is ink on the light steps and the
@@ -356,4 +359,4 @@ def duration_bars(df: pd.DataFrame, label: str, band: str, value: str, order: li
         text=alt.Text(f"{value}:Q", format=".0f"),
         color=alt.condition(on_dark, alt.value(c["surface"] if light else c["ink"]),
                             alt.value(c["ink"] if light else c["surface"])))
-    return style(alt.layer(bar, text), 40 * len(rows) + 30)
+    return style(alt.layer(bar, text), 70 * len(rows) + 40)

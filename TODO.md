@@ -1329,6 +1329,13 @@ Run: `.venv/bin/streamlit run dashboard/app.py`
       `tests/test_dashboard.py` passes. Not checked: the charts as images (headless
       Firefox gave no screenshot); look at them in the browser
       - [ ] Look at the two new charts in light and dark mode
+      - Author's review (2026-12-11): the duration chart was too small to read, labels
+        overlapping on the legend and the x-axis. Cause: a one-row legend (title + four
+        long band names) wider than the chart; Vega's fit takes that width from the plot.
+        Fixed with short band names ("1–5 days" … "210+ days"; the caption keeps the
+        full ones), no legend title, a taller chart and at most 5 x-ticks.
+        *Per topic* removed at the author's request: it repeated the chart of what
+        differs and the tiles; every measure with its interval stays in the table
 
 ## 5. Orchestration (Dagster) (built 2026-10-06: `orchestration/`)
 Run: `DAGSTER_HOME=$PWD/orchestration .venv/bin/dagster dev -f orchestration/definitions.py`
