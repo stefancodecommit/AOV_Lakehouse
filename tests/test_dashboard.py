@@ -232,7 +232,7 @@ def test_every_table_column_has_a_title_and_an_explanation(gold_lakehouse, monke
     # every table the pages offer (KVK's only when silver KVK was built: not in this sample)
     assert {table for table, _, _ in shown} >= {
         "gold_absence_by_sector", "gold_absence_by_size", "gold_absence_profile",
-        "gold_business_context", "gold_risk_index"}
+        "gold_risk_index"}
     for table, columns, extra in shown:
         helps = common.column_help(table, extra)
         missing = [c for c in columns if not helps.get(c)]

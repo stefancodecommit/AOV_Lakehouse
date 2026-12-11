@@ -249,26 +249,6 @@ def intervals(df: pd.DataFrame, label: str, title: str, unit: str,
     return style(alt.layer(rule, nat, dot), max(140, 24 * d[label].nunique()))
 
 
-def stacked_bands(df: pd.DataFrame, label: str, value: str, band: str, order: list[str],
-                  title: str, note: str | None = None) -> alt.Chart:
-    """Horizontal stacked bars (part-to-whole) with up to three bands in the
-    categorical colours, in a fixed band order; a 2px surface gap between segments."""
-    c = colors()
-    df = df.copy()
-    tooltip = _note(df, [alt.Tooltip(f"{label}:N", title="Sector"),
-                         alt.Tooltip(f"{band}:N", title="Band"),
-                         alt.Tooltip(f"{value}:Q", title=title, format=",")], note)
-    return style(alt.Chart(df).mark_bar(size=min(BAR, 18), stroke=c["surface"],
-                                        strokeWidth=2).encode(
-        y=alt.Y(f"{label}:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
-        x=alt.X(f"{value}:Q", title=title, stack="zero"),
-        color=alt.Color(f"{band}:N", title="Size band", sort=order,
-                        scale=alt.Scale(domain=order, range=c["series"][:len(order)])),
-        order=alt.Order("band_order:Q"),
-        tooltip=tooltip),
-        max(160, 26 * df[label].nunique()))
-
-
 def bars(df: pd.DataFrame, label: str, value: str, title: str, fmt: str = ",",
          note: str | None = None) -> alt.Chart:
     """Single-series horizontal bars, sorted, in one colour (no colour by rank)."""

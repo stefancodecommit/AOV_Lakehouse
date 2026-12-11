@@ -1336,6 +1336,12 @@ Run: `.venv/bin/streamlit run dashboard/app.py`
         full ones), no legend title, a taller chart and at most 5 x-ticks.
         *Per topic* removed at the author's request: it repeated the chart of what
         differs and the tiles; every measure with its interval stays in the table
+- [x] *Context*: the section "Businesses per sector and size band (CBS)" removed at the
+      author's request (2026-12-11): it added little. `gold_business_context` stays in
+      gold and in the data dictionary; the businesses per sector (and the share run by
+      natural persons) are still in the risk index's tooltip. `charts.stacked_bands`
+      went with it (no other page used it); `test_every_table_column_has_a_title_and_an_explanation` no
+      longer expects that table on a page
 
 ## 5. Orchestration (Dagster) (built 2026-10-06: `orchestration/`)
 Run: `DAGSTER_HOME=$PWD/orchestration .venv/bin/dagster dev -f orchestration/definitions.py`

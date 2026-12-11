@@ -1,43 +1,17 @@
-"""Context: how many businesses does each sector and size band represent? (sub-question 6)
+"""Context: the active BVs and NVs per sector and their median age (KVK; sub-question 6)
 
-A high absence rate weighs differently for a sector of 10,000 businesses than for one of
-500,000. CBS counts businesses per sector and size band; KVK adds the active BVs and NVs
-per sector and their median age. KVK has no absence data: this is context, not cause.
+KVK has no absence data: this is context, not cause. The CBS business counts per sector
+and size band were shown here too until 2026-12-11; they were removed because they added
+little. The number of businesses per sector (and the share run by natural persons) is
+still in the risk index's tooltip, and gold_business_context in the data dictionary.
 """
 import streamlit as st
 
 import charts
 import common
-import data
-
-BANDS = ["<10", "10-99", "100+"]
 
 st.title("Context")
-t = common.load(["gold_business_context", "gold_kvk_context"])
-final = st.session_state.get("final_only", False)
-biz = data.final_only(t["gold_business_context"], final)
-
-# --- CBS: businesses per section and size band
-st.subheader("Businesses per sector and size band (CBS)")
-if not biz.empty:
-    common.freshness_line(biz, "CBS 81589NED")
-    periods = data.period_options(biz)
-    period = st.selectbox("Quarter", [p for p, _ in periods], format_func=dict(periods).get)
-    b = biz[(biz["period_key"] == period) & (biz["sbi_level"] == "section")]
-    b = b.assign(sector=b["sbi_code"] + " " + b["sector_name"])
-    bands = b[b["size_band"].isin(BANDS)].assign(
-        band_order=lambda x: x["size_band"].map({k: i for i, k in enumerate(BANDS)}))
-    st.altair_chart(charts.stacked_bands(bands, "sector", "businesses", "size_band", BANDS,
-                                         "Number of businesses",
-                                         note="All businesses, also sole traders (CBS "
-                                              "81589NED); CBS rounds to multiples of 5."),
-                    width="stretch", theme=None)
-    st.caption("Size bands by persons employed. Most businesses have fewer than 10 persons "
-               "(often one-person businesses). CBS rounds counts to multiples of 5, so the "
-               "bands can differ from the total by a few.")
-    common.table_view(b[b["size_band"] == "all"][["sbi_code", "sector_name", "businesses",
-                                                    "period_status"]]
-                      .sort_values("businesses", ascending=False), "gold_business_context")
+t = common.load(["gold_kvk_context"])
 
 # --- KVK: active BVs and NVs per section
 kvk = t["gold_kvk_context"]

@@ -17,7 +17,7 @@ and turns them into pages that answer the main question: which company character
 | Sectors | [`views/sectors.py`](views/sectors.py) | Sectors ranked against national per SBI level; one sector over time |
 | Size classes | [`views/sizes.py`](views/sizes.py) | Absence per size class; the survey's share absent with 95% intervals |
 | Behind the numbers | [`views/profile.py`](views/profile.py) | More people absent, longer absences or more work-related absence than nationally (three tiles); every survey percentage that differs beyond the margin of error, per topic; how long the latest absence lasted against national |
-| Context | [`views/context.py`](views/context.py) | Businesses per sector and size band (CBS); active BVs/NVs and company age (KVK) |
+| Context | [`views/context.py`](views/context.py) | Active BVs/NVs and company age per sector (KVK) |
 | Data dictionary | [`views/dictionary.py`](views/dictionary.py) | Every gold table and column, read from the tables |
 
 ## Design decisions
