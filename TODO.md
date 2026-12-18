@@ -840,6 +840,27 @@ PowerPoint.
       docs/demo.md point to it; the demo is now for the questions afterwards.
       Still for the author: rehearse with a timer (about one minute per scene); the .pptx
       is kept, not updated
+- [x] **A source for the Azure costs** (2026-12-18, the author's request). The old
+      estimate (~EUR 50-200 a month, docs/cloud_design.md section 9) named no source and
+      did not hold up: recalculated from Microsoft's **Azure Retail Prices API**
+      (prices.azure.com, West Europe, pay as you go, EUR, retrieved 2026-12-18) with the
+      design's own sizes. Container Apps' per-second rates are only exact in USD there (in
+      EUR the API rounds them to 0): active vCPU $0.000034/s, idle vCPU and memory
+      $0.000004/s, converted with the API's own ratio (requests EUR 0.5105 / $0.56 =
+      0.9116); the free grant and when the management fee applies come from the Container
+      Apps pricing page and Learn's billing page (read by a web-fetch agent; their price
+      cells render client-side, so no numbers there). New: the **three private endpoints**
+      (EUR 0.0091/h each, ~EUR 20/month) were missing from the old table; Log Analytics is
+      EUR 0 (5 GB/month free). Result: fixed part ~EUR 42; total ~EUR 95 (pilot: UIs scale
+      to zero outside 220 working hours, daemon mostly idle), ~165 (daemon billed active),
+      ~235 (all always on), ~335 (a 2 vCPU / 4 GiB daemon). Stated as **about EUR 100 to
+      250 a month**. Uncertain: how much of the month the Dagster daemon counts as idle
+      (below 0.01 vCPU), for the pilot to measure. Updated: docs/cloud_design.md section 9
+      (sources, unit prices, calculation, scenarios; jobs instead of an always-on daemon as
+      a cheaper option), report 5.3 (the range and "Microsoft, 2026") and appendix A (the
+      source), the presentation (step text, card, notes, footer) and its PDF. Report
+      exported: **4,985 words** (two repeated sentences cut: "De pilot moet het
+      bevestigen." in 5.3, "Het clouddesign beschrijft de stap naar Azure." in 4.4)
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 

@@ -361,7 +361,7 @@ Aanvullend gevalideerd:
 ### 4.4 Deployment en monitoring
 
 **Uitrol.** Het project draait lokaal of met Docker Compose (Dagster, het dashboard en een
-database voor de rungeschiedenis). Het clouddesign beschrijft de stap naar Azure.
+database voor de rungeschiedenis).
 
 **Workflow.** Dagster haalt op de eerste van de maand de CBS-gegevens op. Is er niets
 nieuws, dan gebeurt er verder niets; anders worden silver en gold opnieuw gebouwd, maar
@@ -479,9 +479,9 @@ enkele maandelijkse runs, waarin het datateam de werkelijke uren, kosten en het 
 door analisten meet vóór een besluit over productie.
 
 **Onderhoud: kosten.** Lokaal zijn er geen licentie- of gegevenskosten: alle software is
-open source en de bronnen zijn gratis. Voor Azure schat het clouddesign **€50 tot €200 per
-maand**, vooral afhankelijk van of diensten buiten werktijd uitschakelen; een budget
-waarschuwt bij overschrijding. Dat is een indicatie, de pilot moet het bevestigen.
+open source en de bronnen zijn gratis. Voor Azure komt het clouddesign op **€100 tot €250
+per maand** (lijstprijzen West-Europa, december 2026; Microsoft, 2026), vooral afhankelijk
+van of diensten buiten werktijd uitschakelen; een budget waarschuwt bij overschrijding.
 Onderhoud is vastgelegd in een README per fase, een instructiebestand en de tests.
 
 **Beveiliging.** Er worden geen persoonsgegevens van verzekerden verwerkt. Wel is een
@@ -606,6 +606,8 @@ met deze cijfers van incidenteel handwerk naar een herhaalbaar en gecontroleerd 
 - CBS StatLine, tabellen 80072NED, 86009NED en 81589NED, en de omzettabel
   SBI 2008–SBI 2025 (CC BY 4.0).
 - KVK, open dataset basisbedrijfsgegevens (CC BY 4.0).
+- Microsoft (2026). *Azure Retail Prices API*, West-Europa, geraadpleegd 18 december 2026.
+  <https://prices.azure.com/api/retail/prices>. Berekening: `docs/cloud_design.md`, §9.
 
 ### B. Documenten in de repository
 

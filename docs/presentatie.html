@@ -117,6 +117,7 @@ svg .row { transition: opacity .4s; }
 svg .row.dim { opacity: .2; }
 svg .val { fill: var(--ink); font-weight: 600; }
 .print-only { display: none; }
+.cite { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .source { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .tooltip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface);
   font-size: 13px; padding: 8px 10px; border-radius: 6px; opacity: 0; transition: opacity .15s;
@@ -180,7 +181,7 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
   .print-only { display: block !important; margin-top: 4mm; }
   #chart { max-height: 92mm; } #chart-sizes { max-height: 28mm; }
   .scene-title h2 { font-size: 20pt; }
-  .source { font-size: 8pt; }
+  .source, .cite { font-size: 8pt; }
   #end { page-break-before: always; page-break-after: avoid; min-height: auto; padding: 40mm 10mm 10mm; }
   footer { border: 0; padding: 0 10mm; }
 }
@@ -423,8 +424,11 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
       <h3>Onderhoud en kosten: meten in een pilot</h3>
       <p>Het draait maandelijks; het handwerk is het KVK-bestand laden en fouten opvolgen, bij één
         eigenaar in het datateam. Hoeveel uur dat kost, is nog niet bekend. Lokaal: geen licentiekosten.
-        Azure: indicatief <strong>€50 tot €200 per maand</strong>.</p>
-      <div class="note">Eerlijk: de uren ken ik nog niet. Daarom een pilot van enkele maandelijkse runs die
+        Azure: ongeveer <strong>€100 tot €250 per maand</strong>.</p>
+      <p class="cite">Bron: Microsoft, Azure Retail Prices API, lijstprijzen West-Europa, geraadpleegd
+        18 december 2026; berekening in docs/cloud_design.md, §9.</p>
+      <div class="note">Het bedrag komt uit de lijstprijzen van Microsoft: met het dashboard buiten kantoortijd
+        uit is het rond de €95, alles altijd aan rond de €235. Eerlijk: de uren ken ik nog niet. Daarom een pilot van enkele maandelijkse runs die
         uren, kosten en gebruik meet, vóór een besluit over productie.</div>
     </div>
     <div class="step" data-scene="5" data-state="2">
@@ -444,7 +448,8 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
     </div>
     <div class="card focus" data-on="1"><div class="label">Advies</div>
       <div class="big">Pilot van enkele maandelijkse runs</div>
-      <div class="sub">meet uren, kosten en gebruik · Azure indicatief €50–200 per maand</div></div>
+      <div class="sub">meet uren, kosten en gebruik · Azure ongeveer €100–250 per maand</div>
+      <div class="cite">Bron: Microsoft, Azure Retail Prices API (West-Europa, 18 dec. 2026)</div></div>
     <div class="card" data-on="2"><div class="label">Randvoorwaarden</div>
       <div class="sub">groepen, geen individuen · werknemers, geen zelfstandigen · compliance over premies ·
         DPIA vóór koppelen</div></div>
@@ -460,7 +465,9 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
 
 <footer>
   Gegevens: CBS StatLine 80072NED, 86009NED, 81589NED en de SBI-omzettabel; KVK open data
-  basisbedrijfsgegevens (CC BY 4.0). Cijfers uit gold_risk_index, t/m 2026 Q3
+  basisbedrijfsgegevens (CC BY 4.0). Azure-kosten: Microsoft, Azure Retail Prices API
+  (prices.azure.com), lijstprijzen West-Europa, geraadpleegd 18 december 2026, berekend in
+  docs/cloud_design.md, §9. Cijfers uit gold_risk_index, t/m 2026 Q3
   (run gold_20261127T092118894731Z). Rapport: docs/rapport.md.
 </footer>
 

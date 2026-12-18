@@ -199,25 +199,75 @@ this one.
 
 ## 9. Costs (indicative)
 
-Rough monthly estimates for production at this data size, based on public Azure list
-prices for West Europe (pay as you go). **Prices change; check them with the Azure Pricing
-Calculator before deciding.** They show the order of magnitude and what drives the costs.
+Monthly estimates for this design at this data size, calculated from Microsoft's public
+list prices for **West Europe, pay as you go**, retrieved on **18 December 2026**. These are
+estimates, not a quote: **prices change, so check them again with the Azure Pricing
+Calculator before deciding.** The pilot (report, section 5.3) should measure the real
+costs.
 
-| Component | Size | Indicative per month |
+**Sources.**
+
+- Microsoft, *Azure Retail Prices API*, <https://prices.azure.com/api/retail/prices>
+  (filter `armRegionName eq 'westeurope'`, currency EUR): the public, machine-readable
+  form of the prices on Azure's pricing pages and in the Pricing Calculator. All unit
+  prices below come from it.
+- Microsoft, *Azure Container Apps pricing*,
+  <https://azure.microsoft.com/pricing/details/container-apps/>, and *Billing in Azure
+  Container Apps*, <https://learn.microsoft.com/azure/container-apps/billing>: the free
+  monthly grant (180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests), the
+  active and idle rates, and when the €0.0912/hour management fee applies (dedicated
+  workload profiles, an environment private endpoint, planned maintenance; none of these
+  is used here).
+- The API gives Container Apps' per-second rates in US dollars only (in euros it rounds
+  them to 0). They are converted with the API's own EUR/USD ratio for the same service
+  (requests: €0.5105 against $0.56, so ×0.9116).
+
+**Unit prices** (EUR, West Europe):
+
+| Meter | Price |
+|---|---|
+| Container Apps, active vCPU | $0.000034 per vCPU-second (≈ €0.000031) |
+| Container Apps, idle vCPU | $0.000004 per vCPU-second (≈ €0.0000036) |
+| Container Apps, memory (active or idle) | $0.000004 per GiB-second (≈ €0.0000036) |
+| PostgreSQL flexible server, Burstable B1ms | €0.0181 per hour; storage €0.1248 per GB-month |
+| Container Registry, Basic | €0.1519 per day |
+| Azure Files, Standard LRS | €0.0547 per GB-month |
+| Key Vault, Standard | €0.0273 per 10,000 operations |
+| Log Analytics | ingestion free up to 5 GB a month, then €2.7255 per GB |
+| Private endpoint (Private Link, Standard) | €0.0091 per hour |
+
+**Calculation** (730 hours a month; the free grant subtracted):
+
+| Component | Assumption | Per month |
 |---|---|---|
-| Container Apps: dagster-daemon, dagster-webserver, dashboard | 0.5–1 vCPU, 1–2 GiB each; the daemon needs ~2–4 GiB during silver KVK | €60–150 always on; €20–60 when the dashboard and the Dagster UI scale to zero outside working hours |
-| PostgreSQL flexible server | smallest burstable size, 32 GB storage | €15–25 |
-| Storage | < 1 GB, Azure Files in step 1 or ADLS Gen2 in step 2 | < €5 |
-| Container Registry | Basic | ~€5 |
-| Key Vault | a few secrets, few operations | < €1 |
-| Log Analytics | 1–2 GB of logs per month | €5–10 |
-| **Total** | | **~€50–200**, depending mainly on scale-to-zero |
+| PostgreSQL flexible server | B1ms, 32 GB storage | €17 |
+| Container Registry | Basic | €5 |
+| Storage, Key Vault | < 1 GB; a few thousand operations | < €1 |
+| Log Analytics | 1–2 GB of logs, inside the free 5 GB | €0 |
+| Private endpoints | three: storage, PostgreSQL, Key Vault (section 6) | €20 |
+| **Fixed part** | | **€42** |
+| Container Apps, pilot | dagster-daemon 1 vCPU, 2 GiB always on and mostly idle; dagster-webserver and dashboard 0.5 vCPU, 1 GiB each, on during working hours only (220 hours) | €52 |
+| Container Apps, daemon counted active | as above, but the daemon billed at the active rate all month | €124 |
+| Container Apps, always on | all three on all month, at the active rate | €194 |
+
+| Scenario | Total per month |
+|---|---|
+| **Pilot**: scale to zero outside working hours, daemon mostly idle | **≈ €95** |
+| Daemon billed as active all month | ≈ €165 |
+| Everything always on | ≈ €235 |
+| Always on with a 2 vCPU / 4 GiB daemon (if silver KVK needs 4 GiB) | ≈ €335 |
+
+So the design costs **about €100 to €250 a month**, depending mainly on scale-to-zero and on
+how much of the month the daemon is idle (a replica counts as idle below 0.01 vCPU; how
+often Dagster's daemon stays below that is not known, so the pilot should measure it).
 
 **Cost drivers and choices (FinOps):** compute that runs all the time is by far the largest
 part; storage is negligible. So: scale the dashboard and the Dagster UI to zero outside
 working hours (a first visit then takes a few seconds), keep the test environment off,
-tag all resources for cost reporting, and set a budget alert. Options B (Databricks /
-Fabric) would start at several hundred euros a month for the same work.
+tag all resources for cost reporting, and set a budget alert. A cheaper option for later:
+run the pipeline steps as Container Apps *jobs*, billed only while they run, instead of a
+daemon that is always on. Option B (Databricks / Fabric) would start at several hundred
+euros a month for the same work.
 
 ## 10. Migration path
 
