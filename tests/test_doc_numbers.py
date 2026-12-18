@@ -6,9 +6,12 @@ many tests there are; they are read on their own (the report is submitted as a P
 they keep the number instead of linking to it. This test makes sure no copy goes stale:
 when the count changes, it fails and names every file to update.
 
+The 5-minute presentation (docs/presentatie.html) is checked too: the test count and
+the lineage column count.
+
 Not checked here: TODO.md (a dated log, it keeps the counts of earlier days on purpose),
-and the slides (docs/presentatie.pptx), which are on the "Before submitting" list in
-TODO.md.
+and the older slides (docs/presentatie.pptx), which are on the "Before submitting" list
+in TODO.md.
 """
 import re
 import subprocess
@@ -28,7 +31,7 @@ PATTERNS = [re.compile(r"\b(\d{3}) (?:geautomatiseerde )?tests\b"),
 def documents() -> list[Path]:
     """The project's own Markdown files, except TODO.md and the generated lineage."""
     files = [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *ROOT.glob("*/README.md"),
-             *ROOT.glob("*/*/README.md")]
+             *ROOT.glob("*/*/README.md"), ROOT / "docs" / "presentatie.html"]
     return sorted(f for f in files if f.name != "TODO.md" and f.name != "lineage.md"
                   and ".venv" not in f.parts)
 
@@ -62,9 +65,14 @@ def test_the_documents_state_the_real_number_of_tests():
 
 
 def test_the_report_states_the_real_number_of_lineage_columns():
-    """docs/rapport.md: "Voor elk van de N kolommen in silver en gold" (tools/lineage.py)."""
+    """docs/rapport.md: "Voor elk van de N kolommen in silver en gold" (tools/lineage.py);
+    docs/presentatie.html: "herkomst van N kolommen" and "alle N kolommen"."""
     from tools import lineage
     real = sum(len(columns) for columns in lineage.LINEAGE.values())
     text = (ROOT / "docs" / "rapport.md").read_text(encoding="utf-8")
     stated = [int(n) for n in re.findall(r"(\d+) kolommen in silver en gold", text)]
     assert stated == [real], f"the report says {stated} columns, the lineage has {real}"
+    slides = (ROOT / "docs" / "presentatie.html").read_text(encoding="utf-8")
+    stated = [int(n) for n in re.findall(r"(?:herkomst van|alle) (\d+) kolommen", slides)]
+    assert stated and all(n == real for n in stated), (
+        f"the presentation says {stated} columns, the lineage has {real}")

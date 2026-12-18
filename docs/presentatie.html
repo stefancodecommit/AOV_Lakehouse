@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verzuimrisico per sector en bedrijfsgrootte</title>
+<!--
+  The 5-minute presentation as one scrolling story (scrollytelling). Dutch, like the
+  report; one self-contained file: no internet, no libraries, opens in any browser.
+
+  Presenting: arrow down / space / Page Down = next step, arrow up / Page Up = back,
+  N = speaker notes (spreektekst) on or off, Home = start. Printing (or "Save as PDF")
+  gives every scene on its own page with its chart in its final state.
+
+  The numbers come from gold (gold_risk_index, basis "all", 2026 Q3, run
+  gold_20261127T092118894731Z) and match docs/rapport.md. When gold changes, update
+  the DATA block below and the numbers in the text.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --surface: #fcfcfb; --surface-2: #f3f2ee; --ink: #0b0b0b; --ink-2: #52514e;
+  --muted: #898781; --grid: #e1e0d9; --axis: #c3c2b7;
+  --above: #e34948; --below: #2a78d6; --around: #898781; --accent: #2a78d6;
+  --bronze: #a8672a; --silver: #7d8a96; --gold: #b8901c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #1a1a19; --surface-2: #242422; --ink: #ffffff; --ink-2: #c3c2b7;
+    --muted: #898781; --grid: #2c2c2a; --axis: #383835;
+    --above: #e66767; --below: #3987e5; --around: #898781; --accent: #3987e5;
+    --bronze: #c98a4b; --silver: #a3afba; --gold: #d6b04a;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.progress { position: fixed; top: 0; left: 0; height: 4px; width: 0; background: var(--accent);
+  z-index: 10; transition: width .3s; }
+.nav { position: fixed; top: 12px; right: 16px; z-index: 10; font-size: 13px; color: var(--muted); }
+.nav b { color: var(--ink-2); font-weight: 600; }
+
+/* Title and closing screens */
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 8vw; }
+.hero .kicker { color: var(--muted); font-size: 16px; letter-spacing: .04em; text-transform: uppercase; }
+.hero h1 { font-size: clamp(36px, 5.2vw, 68px); line-height: 1.08; margin: .3em 0 .4em; max-width: 16ch; }
+.hero p { color: var(--ink-2); max-width: 46ch; margin: 0 0 .5em; }
+.hero .hint { margin-top: 3em; font-size: 14px; color: var(--muted); }
+
+/* A scene: steps on the left, a sticky visual on the right */
+.scene { display: grid; grid-template-columns: minmax(300px, 34%) 1fr; gap: 4vw; padding: 0 5vw; }
+.scene-title { grid-column: 1 / -1; padding-top: 10vh; }
+.scene-title .num { color: var(--accent); font-weight: 700; font-size: 15px; letter-spacing: .05em; }
+.scene-title h2 { font-size: clamp(28px, 3.4vw, 44px); margin: .1em 0 0; line-height: 1.15; }
+.steps { padding-bottom: 30vh; }
+.step { min-height: 70vh; display: flex; flex-direction: column; justify-content: center;
+  opacity: .25; transition: opacity .4s; }
+.step.active { opacity: 1; }
+.step h3 { margin: 0 0 .3em; font-size: 24px; line-height: 1.25; }
+.step p { margin: 0 0 .6em; color: var(--ink-2); }
+.step strong { color: var(--ink); }
+.visual { position: sticky; top: 0; height: 100vh; display: flex; align-items: center;
+  justify-content: center; }
+.panel { width: 100%; max-width: 760px; }
+
+/* Speaker notes */
+.note { display: none; margin-top: .8em; padding: .7em .9em; border-left: 3px solid var(--accent);
+  background: var(--surface-2); font-size: 15px; color: var(--ink-2); border-radius: 0 6px 6px 0; }
+.note::before { content: "Spreektekst · "; font-weight: 600; color: var(--accent); }
+body.notes .note { display: block; }
+
+/* Scene 1: the question */
+.chain { display: grid; gap: 14px; }
+.card { border: 1px solid var(--grid); background: var(--surface-2); border-radius: 12px;
+  padding: 18px 22px; transition: opacity .4s, transform .4s, border-color .4s; }
+.card .label { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.card .big { font-size: 26px; font-weight: 650; line-height: 1.2; margin-top: 4px; }
+.card .sub { color: var(--ink-2); font-size: 16px; margin-top: 4px; }
+.card.off { opacity: .15; transform: translateY(8px); }
+.card.focus { border-color: var(--accent); }
+.card.no .big { text-decoration: line-through; text-decoration-color: var(--above); }
+.card.question { background: none; border: 2px solid var(--accent); }
+
+/* Scene 2: the flow */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.node { border-radius: 12px; padding: 14px 12px; background: var(--surface-2); border: 2px solid var(--grid);
+  transition: opacity .4s, border-color .4s; position: relative; }
+.node h4 { margin: 0 0 6px; font-size: 17px; }
+.node ul { margin: 0; padding-left: 1.1em; font-size: 14px; color: var(--ink-2); }
+.node.dim { opacity: .25; }
+.node.lit { border-color: var(--accent); }
+.node.bronze h4 { color: var(--bronze); } .node.silver h4 { color: var(--silver); }
+.node.gold h4 { color: var(--gold); }
+.node:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 40%;
+  color: var(--muted); font-size: 18px; }
+.rail { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rail div { border: 1px dashed var(--axis); border-radius: 10px; padding: 10px 14px; font-size: 15px;
+  color: var(--ink-2); transition: opacity .4s; }
+.rail b { color: var(--ink); }
+.rail .dim { opacity: .25; }
+
+/* Scene 3: the chart */
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 4px; }
+.chart-head h4 { margin: 0; font-size: 18px; }
+.legend { display: flex; gap: 14px; font-size: 14px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px;
+  vertical-align: -1px; }
+svg text { fill: var(--ink-2); font-size: 12.5px; }
+svg .axis-title { fill: var(--muted); font-size: 12px; }
+svg .row { transition: opacity .4s; }
+svg .row.dim { opacity: .2; }
+svg .val { fill: var(--ink); font-weight: 600; }
+.print-only { display: none; }
+.source { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.tooltip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface);
+  font-size: 13px; padding: 8px 10px; border-radius: 6px; opacity: 0; transition: opacity .15s;
+  z-index: 20; max-width: 260px; line-height: 1.35; }
+.tooltip b { display: block; margin-bottom: 2px; }
+details.table { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+details.table table { border-collapse: collapse; margin-top: 6px; }
+details.table td, details.table th { padding: 2px 10px 2px 0; text-align: left; }
+details.table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.compare { display: grid; grid-template-columns: auto auto auto; gap: 2px 16px; font-size: 15px;
+  margin: .4em 0 .6em; }
+.compare .h { color: var(--muted); font-size: 13px; }
+.compare .z { color: var(--above); font-weight: 650; font-variant-numeric: tabular-nums; }
+.compare .l { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+/* Scene 4: trust tiles */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tile { border: 1px solid var(--grid); background: var(--surface-2); border-radius: 12px; padding: 18px 20px;
+  transition: opacity .4s, border-color .4s; }
+.tile.dim { opacity: .18; }
+.tile.lit { border-color: var(--accent); }
+.tile .label { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tile .big { font-size: 40px; font-weight: 700; line-height: 1.1; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.tile .big small { font-size: 18px; font-weight: 500; color: var(--ink-2); }
+.tile ol, .tile ul { margin: 6px 0 0; padding-left: 1.2em; font-size: 14.5px; color: var(--ink-2); }
+.tile p { margin: 4px 0 0; font-size: 14.5px; color: var(--ink-2); }
+
+/* Scene 5: value */
+.value { display: grid; gap: 12px; }
+.value .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top: 1px solid var(--grid); }
+
+@media (max-width: 900px) {
+  .scene { grid-template-columns: 1fr; }
+  .visual { position: relative; height: auto; padding: 2em 0; order: -1; }
+  .step { min-height: 50vh; }
+  .flow { grid-template-columns: 1fr; } .node:not(:last-child)::after { content: none; }
+  .tiles, .value .row2, .rail { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; } * { transition: none !important; }
+}
+
+/* Print / Save as PDF: one scene per page, every visual in its final state */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-size: 12pt; background: #fff; }
+  .progress, .nav, .hero .hint, .note, details.table, .tooltip { display: none !important; }
+  .hero { min-height: auto; padding: 30mm 10mm; page-break-after: always; }
+  .scene { display: grid; grid-template-columns: 38% 1fr; gap: 8mm; padding: 0;
+    page-break-before: always; break-inside: avoid; }
+  .scene-title { padding-top: 0; }
+  .steps { padding: 0; }
+  .step { min-height: auto; opacity: 1; margin-bottom: 3mm; }
+  .step h3 { font-size: 13pt; } .step p { font-size: 10.5pt; margin-bottom: 1mm; }
+  .visual { position: static; height: auto; display: block; }
+  .card.off, .node.dim, .tile.dim, .rail .dim, svg .row.dim { opacity: 1 !important; transform: none; }
+  .compare { font-size: 10.5pt; }
+  .node { padding: 8px 6px; } .node h4 { font-size: 11pt; } .node ul { font-size: 8.5pt; padding-left: .9em; }
+  .print-only { display: block !important; margin-top: 4mm; }
+  #chart { max-height: 92mm; } #chart-sizes { max-height: 28mm; }
+  .scene-title h2 { font-size: 20pt; }
+  .source { font-size: 8pt; }
+  #end { page-break-before: always; page-break-after: avoid; min-height: auto; padding: 40mm 10mm 10mm; }
+  footer { border: 0; padding: 0 10mm; }
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="nav" id="nav"><b>↓</b> volgende · <b>N</b> spreektekst</div>
+<div class="tooltip" id="tooltip" role="status"></div>
+
+<!-- ============ Title ============ -->
+<section class="hero" id="start">
+  <div class="kicker">Data and AI Engineering · Erasmus Universiteit Rotterdam</div>
+  <h1>Verzuimrisico per sector en bedrijfsgrootte</h1>
+  <p>Een privacyvrije benchmark voor een inkomensverzekeraar, uit openbare gegevens van het CBS en de KVK.</p>
+  <p>Stefan Schurgers · docent prof.dr.ir. M. Janssen · januari 2027</p>
+  <div class="hint">Scroll, of druk op ↓ / spatie. N toont de spreektekst.</div>
+</section>
+
+<!-- ============ 1. The question ============ -->
+<section class="scene" id="s1">
+  <div class="scene-title"><div class="num">1 · DE VRAAG</div><h2>Waar is het verzuimrisico hoger?</h2></div>
+  <div class="steps">
+    <div class="step" data-scene="1" data-state="0">
+      <h3>Schaderisico is verzuimrisico</h3>
+      <p>Een inkomensverzekeraar keert uit als een verzekerde ziek is of niet meer kan werken.
+        Hoe vaak en hoe lang mensen verzuimen, verschilt sterk per <strong>sector</strong> en
+        <strong>bedrijfsgrootte</strong>.</p>
+      <div class="note">Ik maak dit voor een verzekeraar van inkomensverzekeringen. Voor zo'n
+        verzekeraar is het schaderisico in de kern een verzuimrisico, en dat verschilt per sector en grootte.</div>
+    </div>
+    <div class="step" data-scene="1" data-state="1">
+      <h3>De eigen cijfers zijn niet overal bruikbaar</h3>
+      <p>De eigen benchmarks bevatten gezondheidsgegevens van verzekerden: privacygevoelig.</p>
+      <div class="note">De verzekeraar heeft eigen cijfers, maar die bevatten gezondheidsgegevens en zijn
+        daarom niet overal te gebruiken.</div>
+    </div>
+    <div class="step" data-scene="1" data-state="2">
+      <h3>Openbare cijfers als tweede beste</h3>
+      <p>CBS-verzuimstatistieken en KVK-bedrijfsgegevens: <strong>privacyvrij</strong>, over
+        <strong>de hele markt</strong> en <strong>onafhankelijk</strong> van de eigen portefeuille.</p>
+      <div class="note">De op één na beste bron is openbaar. Die vervangt de eigen cijfers niet, maar is
+        privacyvrij en dekt de hele markt.</div>
+    </div>
+    <div class="step" data-scene="1" data-state="3">
+      <h3>De hoofdvraag</h3>
+      <p>Welke bedrijfskenmerken, sector en grootteklasse, gaan samen met hoger verzuim? Voor de
+        data-analist, die het doorgeeft via de manager aan risicomanagement en accountmanagers.</p>
+      <div class="note">Dus: welke sectoren en grootteklassen hebben meer verzuim? De gebruiker is de
+        data-analist; de uitkomst gaat naar risicomanagement en naar de accountmanagers van werkgevers.</div>
+    </div>
+  </div>
+  <div class="visual"><div class="panel chain" id="v1">
+    <div class="card" data-on="0"><div class="label">Inkomensverzekeraar</div>
+      <div class="big">schaderisico = verzuimrisico</div>
+      <div class="sub">verschilt per sector en bedrijfsgrootte</div></div>
+    <div class="card no" data-on="1"><div class="label">Eigen benchmarks</div>
+      <div class="big">gezondheidsgegevens</div>
+      <div class="sub">privacygevoelig, niet overal te gebruiken</div></div>
+    <div class="card" data-on="2"><div class="label">Openbaar · CC BY 4.0</div>
+      <div class="big">CBS + KVK</div>
+      <div class="sub">privacyvrij · hele markt · onafhankelijk</div></div>
+    <div class="card question" data-on="3"><div class="label">Hoofdvraag</div>
+      <div class="big">Welke sector en grootteklasse gaan samen met hoger verzuim?</div>
+      <div class="sub">analist → manager → risicomanagement en accountmanagers</div></div>
+  </div></div>
+</section>
+
+<!-- ============ 2. The approach ============ -->
+<section class="scene" id="s2">
+  <div class="scene-title"><div class="num">2 · DE AANPAK</div><h2>Van openbare tabel naar betrouwbaar getal</h2></div>
+  <div class="steps">
+    <div class="step" data-scene="2" data-state="0">
+      <h3>Maandelijks automatisch ophalen</h3>
+      <p>Het CBS via de API: alleen wat nieuw is. Het KVK-bestand laadt een medewerker, met hulp van
+        een lokaal taalmodel dat zelf niets mag laden.</p>
+      <div class="note">Elke maand haalt de pijplijn bij het CBS alleen op wat nieuw is. KVK is een bestand;
+        een AI-agent helpt, maar pas na bevestiging van een mens wordt er geladen.</div>
+    </div>
+    <div class="step" data-scene="2" data-state="1">
+      <h3>Drie lagen: bronze, silver, gold</h3>
+      <p><strong>Bronze</strong> bewaart alles precies zoals ontvangen; een foute batch gaat in
+        quarantaine. <strong>Silver</strong> maakt het schoon en <strong>markeert</strong> twijfelgevallen
+        in plaats van te gokken. <strong>Gold</strong> berekent de risico-index.</p>
+      <div class="note">De data gaat door drie lagen. Belangrijk principe: bijzondere gevallen worden
+        gemarkeerd, niet weggepoetst. Zo neemt de pijplijn geen aannames die de gebruiker niet ziet.</div>
+    </div>
+    <div class="step" data-scene="2" data-state="2">
+      <h3>Een uitlegbare risico-index</h3>
+      <p>Verzuim van de groep gedeeld door landelijk: <strong>1,00 is landelijk</strong>. Met een
+        bandbreedte over acht kwartalen en een oordeel: hoger, lager of rond landelijk. Bewust geen
+        machine learning: elk getal is met de hand na te rekenen.</p>
+      <div class="note">De index is een white box: eenvoudige rekenregels die een analist aan een manager
+        kan uitleggen. Voor een beschrijvende vraag met 26 kwartalen is dat beter dan een getraind model.</div>
+    </div>
+    <div class="step" data-scene="2" data-state="3">
+      <h3>Dagster bewaakt de keten</h3>
+      <p>Een laag wordt alleen gebouwd als de controles van de laag eronder slagen. Foute gegevens
+        bereiken het dashboard dus niet.</p>
+      <div class="note">Dagster plant en bewaakt alles. Faalt een controle, dan stopt de keten daar.</div>
+    </div>
+  </div>
+  <div class="visual"><div class="panel" id="v2">
+    <div class="flow">
+      <div class="node" data-on="0"><h4>Bronnen</h4><ul><li>CBS-API, maandelijks</li><li>KVK-bestand, mens bevestigt</li><li>SBI-omzettabel</li></ul></div>
+      <div class="node bronze" data-on="1"><h4>Bronze</h4><ul><li>zoals ontvangen</li><li>controle vóór schrijven</li><li>quarantaine</li></ul></div>
+      <div class="node silver" data-on="1"><h4>Silver</h4><ul><li>codes met betekenis</li><li>SBI 2025 → 2008</li><li>markeren, niet gokken</li></ul></div>
+      <div class="node gold" data-on="2"><h4>Gold</h4><ul><li>risico-index</li><li>relatief risico</li><li>bandbreedte, oordeel</li></ul></div>
+      <div class="node" data-on="2"><h4>Dashboard</h4><ul><li>voor de analist</li><li>voorlopig herkenbaar</li><li>elk getal herleidbaar</li></ul></div>
+    </div>
+    <div class="rail">
+      <div data-on="3"><b>Dagster:</b> plant, bouwt, en stopt bij een mislukte controle</div>
+      <div data-on="3"><b>Delta Lake:</b> open formaat, transacties, versies</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ 3. The result ============ -->
+<section class="scene" id="s3">
+  <div class="scene-title"><div class="num">3 · HET RESULTAAT</div><h2>De zorg springt eruit, en groot verzuimt meer dan klein</h2></div>
+  <div class="steps">
+    <div class="step" data-scene="3" data-state="0">
+      <h3>5 van de 19 sectoren liggen hoger</h3>
+      <p>Over de laatste vier kwartalen (t/m 2026 Q3), en in elk van de laatste acht kwartalen.
+        Landelijk verzuim: 5,5%.</p>
+      <div class="note">Elke stip is een sector, het streepje is de bandbreedte over acht kwartalen.
+        Rechts van de lijn is meer verzuim dan landelijk. Vijf sectoren zitten er altijd boven.</div>
+    </div>
+    <div class="step" data-scene="3" data-state="1">
+      <h3>De zorg: 41% meer verzuim</h3>
+      <p>Relatief risico 1,41 (7,8%). De enquête van 2025 laat zien waaróm:</p>
+      <div class="compare">
+        <span class="h"></span><span class="h">zorg</span><span class="h">landelijk</span>
+        <span>verzuimt in een jaar</span><span class="z">54,3%</span><span class="l">50,7%</span>
+        <span>dagen per verzuim</span><span class="z">19,4</span><span class="l">17,3</span>
+        <span>werkgerelateerd</span><span class="z">27,5%</span><span class="l">22,5%</span>
+        <span>besmetting op het werk</span><span class="z">28,7%</span><span class="l">14,0%</span>
+      </div>
+      <p>Horeca en landbouw liggen ongeveer 40% lager.</p>
+      <div class="note">De zorg: meer mensen verzuimen, langer, en vaker door het werk, zoals besmetting en
+        emotioneel zwaar werk. Dat is direct bruikbaar voor preventiegesprekken.</div>
+    </div>
+    <div class="step" data-scene="3" data-state="2">
+      <h3>Verzuim stijgt met de bedrijfsgrootte</h3>
+      <p>Kleine bedrijven (1 tot 10 werkzame personen) zitten op de <strong>helft</strong> van landelijk,
+        grote (100 of meer) <strong>16% erboven</strong>.</p>
+      <div class="note">Het tweede kenmerk: grootte. Klein verzuimt het minst. Of dat door het werk komt,
+        door doorwerken bij ziekte of door registratie, zeggen de cijfers niet.</div>
+    </div>
+    <div class="step" data-scene="3" data-state="3">
+      <h3>Samenhang, geen oorzaak; een trend is geen voorspelling</h3>
+      <p>Een terugtoets over 13 eerdere kwartalen: een sector die <em>hoger</em> of <em>lager</em>
+        scoorde, lag een jaar later steeds nog aan dezelfde kant. Een stijgende trend zette zich niet
+        vaker voort dan een stabiele. En: nooit één werkgever beoordelen op een sectorcijfer.</p>
+      <div class="note">De oordelen zijn stabiel, dat heb ik getoetst. Maar het is samenhang, geen oorzaak,
+        en het gaat om groepen, niet om één werkgever.</div>
+    </div>
+  </div>
+  <div class="visual"><div class="panel" id="v3">
+    <div class="chart-head">
+      <h4 id="chart-title">Relatief risico per sector</h4>
+      <div class="legend" aria-label="Legenda">
+        <span><i style="background:var(--above)"></i>hoger</span>
+        <span><i style="background:var(--around)"></i>rond landelijk</span>
+        <span><i style="background:var(--below)"></i>lager</span>
+      </div>
+    </div>
+    <svg id="chart" role="img" aria-labelledby="chart-title" width="100%"></svg>
+    <div class="print-only"><div class="chart-head"><h4>Relatief risico per bedrijfsgrootte</h4></div>
+      <svg id="chart-sizes" role="img" aria-label="Relatief risico per bedrijfsgrootte" width="100%"></svg></div>
+    <div class="source">Stip: relatief risico over de laatste vier kwartalen. Streep: laagste en hoogste
+      kwartaal van de laatste acht. Bron: CBS 80072NED, gold_risk_index, t/m 2026 Q3.</div>
+    <details class="table"><summary>Als tabel</summary><table id="chart-table"></table></details>
+  </div></div>
+</section>
+
+<!-- ============ 4. Trust ============ -->
+<section class="scene" id="s4">
+  <div class="scene-title"><div class="num">4 · KUN JE EROP VERTROUWEN?</div><h2>Getest, herleidbaar, beveiligd, zonder lock-in</h2></div>
+  <div class="steps">
+    <div class="step" data-scene="4" data-state="0">
+      <h3>Getest: alle 425 tests geslaagd</h3>
+      <p>Eén commando (<code>pytest</code>) lokaal, en bij elke wijziging in GitHub Actions op een schone
+        Ubuntu- en Windows-machine, met codecontrole en het bouwen van de Docker-image.</p>
+      <div class="note">425 tests: logica, echte Delta-tabellen, elke dashboardpagina en de Dagster-workflow.
+        Laatste controle 18 december: alles geslaagd. Daarnaast is code expres kapotgemaakt om te zien of
+        de tests dat opmerken.</div>
+    </div>
+    <div class="step" data-scene="4" data-state="1">
+      <h3>Herleidbaar: elk getal terug naar de bron</h3>
+      <p>Elke rij draagt het nummer van de run die haar maakte; het runlog legt tijd, codeversie en
+        invoerversies vast; bronze bewaart elk record zoals ontvangen; en van alle 264 kolommen is de
+        herkomst vastgelegd.</p>
+      <div class="note">Vraagt een manager "waar komt dit getal vandaan?", dan volg ik het terug: run,
+        codeversie, invoer, bronrecord.</div>
+    </div>
+    <div class="step" data-scene="4" data-state="2">
+      <h3>Beveiligd</h3>
+      <p>Geen persoonsgegevens; groepen onder de tien bedrijven verborgen; alleen bereikbaar vanaf de
+        eigen machine; geen geheimen in de code. Een wekelijkse scan vond twee keer een kwetsbaarheid,
+        beide binnen dagen opgelost.</p>
+      <div class="note">Privacy en beveiliging: er zitten geen persoonsgegevens in, en de scan op
+        kwetsbaarheden werkt aantoonbaar: hij vond er twee.</div>
+    </div>
+    <div class="step" data-scene="4" data-state="3">
+      <h3>Weinig lock-in</h3>
+      <p>Open formaten (Delta Lake, Parquet), open-source tools en standaardcontainers. De echte
+        afhankelijkheden: de bronnen en één beheerder.</p>
+      <div class="note">Naar een andere cloud vraagt nieuwe infrastructuurcode, geen nieuwe pijplijn.</div>
+    </div>
+  </div>
+  <div class="visual"><div class="panel tiles" id="v4">
+    <div class="tile" data-on="0"><div class="label">Tests</div>
+      <div class="big">425<small> / 425 geslaagd</small></div>
+      <p>Ubuntu en Windows, bij elke wijziging · 18 dec. 2026</p></div>
+    <div class="tile" data-on="1"><div class="label">Herleidbaarheid</div>
+      <ol><li>run-nummer op elke rij</li><li>runlog: tijd, git-commit, invoerversies</li>
+        <li>bronze: record zoals ontvangen</li><li>herkomst van 264 kolommen</li></ol></div>
+    <div class="tile" data-on="2"><div class="label">Beveiliging</div>
+      <ul><li>geen persoonsgegevens</li><li>kleine groepen verborgen</li><li>alleen lokaal bereikbaar</li>
+        <li>wekelijkse kwetsbaarheidsscan</li></ul></div>
+    <div class="tile" data-on="3"><div class="label">Lock-in</div>
+      <ul><li>Delta Lake, Parquet: open</li><li>open-source tools</li><li>standaardcontainers</li>
+        <li>afhankelijk van: bronnen, één beheerder</li></ul></div>
+  </div></div>
+</section>
+
+<!-- ============ 5. Value and advice ============ -->
+<section class="scene" id="s5">
+  <div class="scene-title"><div class="num">5 · WAARDE EN ADVIES</div><h2>Begin met een pilot</h2></div>
+  <div class="steps">
+    <div class="step" data-scene="5" data-state="0">
+      <h3>Wat het de verzekeraar oplevert</h3>
+      <p>Risicomanagement krijgt een onafhankelijke benchmark per kwartaal; accountmanagers onderbouwing
+        voor preventie; en wat handwerk was, is nu automatisch en gecontroleerd.</p>
+      <div class="note">De waarde: een signaal vóórdat stijgend verzuim in de schadelast zichtbaar wordt,
+        en betere preventiegesprekken met werkgevers.</div>
+    </div>
+    <div class="step" data-scene="5" data-state="1">
+      <h3>Onderhoud en kosten: meten in een pilot</h3>
+      <p>Het draait maandelijks; het handwerk is het KVK-bestand laden en fouten opvolgen, bij één
+        eigenaar in het datateam. Hoeveel uur dat kost, is nog niet bekend. Lokaal: geen licentiekosten.
+        Azure: indicatief <strong>€50 tot €200 per maand</strong>.</p>
+      <div class="note">Eerlijk: de uren ken ik nog niet. Daarom een pilot van enkele maandelijkse runs die
+        uren, kosten en gebruik meet, vóór een besluit over productie.</div>
+    </div>
+    <div class="step" data-scene="5" data-state="2">
+      <h3>Randvoorwaarden</h3>
+      <p>Op groepsniveau, naast de eigen cijfers; werknemers, geen zelfstandigen; compliance beoordeelt
+        premiedifferentiatie; koppelen aan eigen schadegegevens pas na een DPIA.</p>
+      <div class="note">De grootste risico's zitten in het gebruik, niet in de data. Daarom deze vier regels.
+        Dank u wel; ik laat graag het dashboard live zien.</div>
+    </div>
+  </div>
+  <div class="visual"><div class="panel value" id="v5">
+    <div class="row2">
+      <div class="card" data-on="0"><div class="label">Risicomanagement</div>
+        <div class="sub">onafhankelijke, privacyvrije benchmark, elk kwartaal</div></div>
+      <div class="card" data-on="0"><div class="label">Accountmanagers</div>
+        <div class="sub">onderbouwing voor preventiegesprekken met werkgevers</div></div>
+    </div>
+    <div class="card focus" data-on="1"><div class="label">Advies</div>
+      <div class="big">Pilot van enkele maandelijkse runs</div>
+      <div class="sub">meet uren, kosten en gebruik · Azure indicatief €50–200 per maand</div></div>
+    <div class="card" data-on="2"><div class="label">Randvoorwaarden</div>
+      <div class="sub">groepen, geen individuen · werknemers, geen zelfstandigen · compliance over premies ·
+        DPIA vóór koppelen</div></div>
+  </div></div>
+</section>
+
+<section class="hero" id="end">
+  <div class="kicker">Vragen?</div>
+  <h1>Dank u wel</h1>
+  <p>Live demo: het dashboard, de herkomstverkenner en Dagster (<code>python -m tools.demo</code>).</p>
+  <p>Rapport en code: github.com/stefancodecommit/AOV_Lakehouse</p>
+</section>
+
+<footer>
+  Gegevens: CBS StatLine 80072NED, 86009NED, 81589NED en de SBI-omzettabel; KVK open data
+  basisbedrijfsgegevens (CC BY 4.0). Cijfers uit gold_risk_index, t/m 2026 Q3
+  (run gold_20261127T092118894731Z). Rapport: docs/rapport.md.
+</footer>
+
+<script>
+// Relative risk over the last four quarters, with the band of the last eight
+// (gold_risk_index, basis "all", 2026 Q3). a = assessment: h higher, r around, l lower.
+const SECTORS = [
+  ["Q", "Gezondheids- en welzijnszorg", 1.413, 1.365, 1.415, "h", 7.80],
+  ["E", "Waterbedrijven en afvalbeheer", 1.228, 1.167, 1.276, "h", 6.78],
+  ["O", "Openbaar bestuur", 1.181, 1.157, 1.196, "h", 6.52],
+  ["H", "Vervoer en opslag", 1.159, 1.130, 1.189, "h", 6.40],
+  ["C", "Industrie", 1.150, 1.143, 1.185, "h", 6.35],
+  ["P", "Onderwijs", 1.051, 0.980, 1.086, "r", 5.80],
+  ["B", "Delfstoffenwinning", 0.951, 0.879, 1.038, "r", 5.25],
+  ["S", "Overige dienstverlening", 0.911, 0.810, 0.981, "l", 5.03],
+  ["N", "Verhuur en overige zak. diensten", 0.906, 0.870, 0.925, "l", 5.00],
+  ["F", "Bouwnijverheid", 0.900, 0.863, 0.931, "l", 4.97],
+  ["G", "Handel", 0.888, 0.870, 0.914, "l", 4.90],
+  ["D", "Energievoorziening", 0.848, 0.833, 0.889, "l", 4.68],
+  ["R", "Cultuur, sport en recreatie", 0.801, 0.759, 0.852, "l", 4.42],
+  ["L", "Onroerend goed", 0.793, 0.741, 0.845, "l", 4.38],
+  ["K", "Financiële dienstverlening", 0.757, 0.704, 0.774, "l", 4.18],
+  ["J", "Informatie en communicatie", 0.728, 0.692, 0.745, "l", 4.02],
+  ["M", "Specialistische zak. diensten", 0.643, 0.611, 0.685, "l", 3.55],
+  ["A", "Landbouw, bosbouw en visserij", 0.616, 0.589, 0.660, "l", 3.40],
+  ["I", "Horeca", 0.601, 0.574, 0.638, "l", 3.32],
+];
+const SIZES = [
+  ["", "100 of meer werkzame personen", 1.163, 1.148, 1.172, "h", 6.42],
+  ["", "10 tot 100 werkzame personen", 0.870, 0.857, 0.887, "l", 4.80],
+  ["", "1 tot 10 werkzame personen", 0.480, 0.448, 0.500, "l", 2.65],
+];
+const VERDICT = {h: ["hoger", "var(--above)"], r: ["rond landelijk", "var(--around)"], l: ["lager", "var(--below)"]};
+const nl = (x, d = 2) => x.toFixed(d).replace(".", ",");
+
+// ---- the dot plot (one x-scale for sectors and sizes, so both read alike) ----
+const tip = document.getElementById("tooltip");
+const W = 640, LEFT = 230, RIGHT = 24, X0 = 0.4, X1 = 1.5;
+const x = v => LEFT + (v - X0) / (X1 - X0) * (W - LEFT - RIGHT);
+const shownIn = new Map();
+
+function drawChart(rows, focus, svg = document.getElementById("chart")) {
+  const key = rows === SECTORS ? "s" : "z", main = svg.id === "chart";
+  const rowH = rows === SECTORS ? 22 : 44, top = 8, h = top + rows.length * rowH + 40;
+  if (shownIn.get(svg) !== key) {
+    shownIn.set(svg, key);
+    svg.setAttribute("viewBox", `0 0 ${W} ${h}`);
+    let s = "";
+    for (const t of [0.5, 0.75, 1.0, 1.25, 1.5]) {
+      s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${h - 34}" stroke="var(--${t === 1 ? "axis" : "grid"})" stroke-width="${t === 1 ? 2 : 1}"/>`;
+      s += `<text x="${x(t)}" y="${h - 18}" text-anchor="middle">${t === 1 ? "1,0 landelijk" : nl(t)}</text>`;
+    }
+    s += `<text class="axis-title" x="${x(0.45)}" y="${h - 2}">← minder verzuim</text>`;
+    s += `<text class="axis-title" x="${x(1.47)}" y="${h - 2}" text-anchor="end">meer verzuim →</text>`;
+    rows.forEach((r, i) => {
+      const y = top + i * rowH + rowH / 2, c = VERDICT[r[5]][1];
+      const name = (r[0] ? r[0] + "  " : "") + r[1];
+      s += `<g class="row" data-i="${i}" tabindex="0">
+        <rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="transparent"/>
+        <text x="${LEFT - 10}" y="${y + 4}" text-anchor="end">${name}</text>
+        <line x1="${x(r[3])}" x2="${x(r[4])}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+        <circle cx="${x(r[2])}" cy="${y}" r="${rows === SECTORS ? 5.5 : 8}" fill="${c}" stroke="var(--surface)" stroke-width="2"/>
+        <text class="val" x="${x(Math.max(r[4], r[2])) + 12}" y="${y + 4}" style="display:none">${nl(r[2])}</text>
+      </g>`;
+    });
+    svg.innerHTML = s;
+    svg.querySelectorAll(".row").forEach(g => {
+      const r = rows[+g.dataset.i];
+      const show = e => {
+        tip.innerHTML = `<b>${r[0] ? r[0] + " " : ""}${r[1]}</b>relatief risico ${nl(r[2])} (${nl(r[6], 1)}% verzuim)<br>` +
+          `bandbreedte ${nl(r[3])} – ${nl(r[4])}<br>oordeel: ${VERDICT[r[5]][0]}`;
+        const b = (e.clientX !== undefined && e.clientX) ? {x: e.clientX, y: e.clientY} : g.getBoundingClientRect();
+        tip.style.left = Math.min(b.x + 14, innerWidth - 280) + "px";
+        tip.style.top = (b.y + 14) + "px";
+        tip.style.opacity = 1;
+      };
+      g.addEventListener("mousemove", show); g.addEventListener("focus", show);
+      g.addEventListener("mouseleave", () => tip.style.opacity = 0);
+      g.addEventListener("blur", () => tip.style.opacity = 0);
+    });
+    if (main) document.getElementById("chart-title").textContent =
+      rows === SECTORS ? "Relatief risico per sector (SBI-sectie)" : "Relatief risico per bedrijfsgrootte";
+    if (main) document.getElementById("chart-table").innerHTML =
+      "<tr><th>Groep</th><th>Relatief risico</th><th>Bandbreedte</th><th>Oordeel</th></tr>" +
+      rows.map(r => `<tr><td>${r[0]} ${r[1]}</td><td class="n">${nl(r[2])}</td>` +
+        `<td class="n">${nl(r[3])} – ${nl(r[4])}</td><td>${VERDICT[r[5]][0]}</td></tr>`).join("");
+  }
+  // focus: which rows stay bright and get their value written next to them
+  svg.querySelectorAll(".row").forEach(g => {
+    const r = rows[+g.dataset.i], on = focus(r);
+    g.classList.toggle("dim", !on.bright);
+    g.querySelector(".val").style.display = on.label ? "" : "none";
+  });
+}
+
+// ---- states per scene ----
+function lightUp(panel, state, cumulative = true) {
+  document.querySelectorAll(`#${panel} [data-on]`).forEach(el => {
+    const n = +el.dataset.on;
+    const on = cumulative ? n <= state : n === state;
+    el.classList.toggle("off", !on); el.classList.toggle("dim", !on);
+    el.classList.toggle("lit", n === state);
+  });
+}
+const SCENES = {
+  1: s => lightUp("v1", s),
+  2: s => lightUp("v2", s),
+  3: s => {
+    if (s === 0) drawChart(SECTORS, r => ({bright: true, label: r[5] === "h"}));
+    if (s === 1) drawChart(SECTORS, r => ({bright: ["Q", "I", "A"].includes(r[0]), label: ["Q", "I", "A"].includes(r[0])}));
+    if (s === 2) drawChart(SIZES, () => ({bright: true, label: true}));
+    if (s === 3) drawChart(SECTORS, r => ({bright: r[5] !== "r", label: false}));
+  },
+  4: s => lightUp("v4", s),
+  5: s => lightUp("v5", s),
+};
+
+// ---- scrolling: the step in the middle of the screen sets the state ----
+const steps = [...document.querySelectorAll(".step")];
+let current = -1;
+function activate(i) {
+  if (i === current) return;
+  current = i;
+  steps.forEach((st, j) => st.classList.toggle("active", j === i));
+  const st = steps[i];
+  SCENES[st.dataset.scene](+st.dataset.state);
+  document.getElementById("progress").style.width = ((i + 1) / steps.length * 100) + "%";
+}
+const observer = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) activate(steps.indexOf(e.target));
+}, {rootMargin: "-45% 0px -45% 0px"});
+steps.forEach(st => observer.observe(st));
+// Start states, so a scene looks right before its first step is reached
+Object.values(SCENES).forEach(f => f(0));
+drawChart(SIZES, () => ({bright: true, label: true}), document.getElementById("chart-sizes"));
+
+// ---- keys for presenting: one key press = one step ----
+const stops = [document.getElementById("start"), ...steps, document.getElementById("end")];
+function here() {   // the stop nearest to the middle of the screen
+  const mid = innerHeight / 2;
+  let best = 0, dist = Infinity;
+  stops.forEach((el, i) => {
+    const r = el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
+    if (d < dist) { dist = d; best = i; }
+  });
+  return best;
+}
+const go = i => stops[Math.max(0, Math.min(stops.length - 1, i))]
+  .scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center"});
+addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (["ArrowDown", "PageDown", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); go(here() + 1); }
+  else if (["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)) { e.preventDefault(); go(here() - 1); }
+  else if (e.key === "Home") { e.preventDefault(); go(0); }
+  else if (e.key === "End") { e.preventDefault(); go(stops.length - 1); }
+  else if (e.key === "n" || e.key === "N") document.body.classList.toggle("notes");
+});
+// Printing: every scene in its final state; the chart shows all sectors
+addEventListener("beforeprint", () => { [4, 4, 3, 4, 4].forEach((s, i) => SCENES[i + 1](s)); drawChart(SECTORS, r => ({bright: true, label: r[5] === "h"})); });
+</script>
+</body>
+</html>

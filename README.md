@@ -54,7 +54,8 @@ from, `docs/lineage_explorer.html` in a browser); both are explained in
 | [`docs/genai_use.md`](docs/genai_use.md) | How generative AI (Claude) was used, checked, and where it went wrong |
 | [`docs/bronze_to_silver.md`](docs/bronze_to_silver.md) | How bronze becomes silver, table by table, with real examples |
 | [`docs/lineage.md`](docs/lineage.md), [`lineage_explorer.html`](docs/lineage_explorer.html) | Column lineage bronze → silver → gold, generated from `tools/lineage.py`: tables, diagrams, and an interactive explorer |
-| [`docs/presentatie.pptx`](docs/presentatie.pptx), [`demo.md`](docs/demo.md), [`qa_practice.md`](docs/qa_practice.md) | The presentation (Dutch), the demo script, practice questions |
+| [`docs/presentatie.html`](docs/presentatie.html), [`presentatie.pdf`](docs/presentatie.pdf) | The 5-minute presentation (Dutch), one scrolling story: download the HTML and open it in any browser (arrow down = next step, N = speaker notes), or read the PDF |
+| [`docs/demo.md`](docs/demo.md), [`qa_practice.md`](docs/qa_practice.md), [`presentatie.pptx`](docs/presentatie.pptx) | The live demo for the questions afterwards, practice questions, and the earlier 15-minute slides |
 | [`TODO.md`](TODO.md) | Open work, and a log of every decision and real run, including the code review |
 
 ## Concepts in two minutes

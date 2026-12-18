@@ -1,7 +1,10 @@
 # Demo script
 
-The live demonstration for the January presentation (slides: `docs/presentatie.pptx`,
-the *Demo* slide). About **5 minutes**, in five steps. The steps and commands are in
+The live demonstration for the January presentation. The presentation itself is 5 minutes
+and has no time for a demo (`docs/presentatie.html`, a scrolling story; it ends on
+"Vragen?"), so this demo is for the **questions afterwards**: pick the step that answers
+the question. The full run is about **5 minutes**, in five steps (written for the earlier
+15-minute slides, `docs/presentatie.pptx`, the *Demo* slide). The steps and commands are in
 English like the rest of the repository; the talking points (*Zeggen*) are in Dutch, the
 language of the presentation.
 

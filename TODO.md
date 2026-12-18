@@ -817,10 +817,29 @@ PowerPoint.
       dropped (it is randvoorwaarde 2 in 2.3), and small trims in 1.1, 1.2, 2.3, 3.1
       (two canvas rows), 3.4, 4.1 and 4.2. Exported: **4,979 words** (docx, counted per
       paragraph). Rendered PDF pages 8-11 checked
-- [ ] **Presentation, 5 minutes** (was: 10 slides ~15 min plus a 5-minute demo).
+- [x] **Presentation, 5 minutes** (was: 10 slides ~15 min plus a 5-minute demo).
       Idea from the author: scrollytelling, an HTML page that opens in any browser (the
       teacher could not open the .pptx), plus a PDF for Canvas. The live demo does not fit
-      in 5 minutes; keep it for questions
+      in 5 minutes; keep it for questions.
+      Built 2026-12-18: **docs/presentatie.html**, one self-contained file (no internet, no
+      libraries), Dutch. Title, five scenes (de vraag; de aanpak; het resultaat; kun je erop
+      vertrouwen, which is the teacher's feedback; waarde en advies with the pilot) and
+      "Vragen?", 19 steps in all. Arrow down / space = next step, arrow up = back, N =
+      speaker notes (spreektekst per step), Home = start. The result scene is a dot plot of
+      the relative risk with its band per SBI section, then per size class (one x-scale for
+      both), with tooltips and a table view; the dashboard's validated colours, light and
+      dark. Numbers from gold_risk_index (basis all, 2026 Q3, run
+      gold_20261127T092118894731Z), the same as the report. Checked in Chromium (Playwright
+      in a scratch venv, not a project dependency): every step by keyboard in light and
+      dark, the notes, no console errors. **docs/presentatie.pdf** is the browser's
+      print of the page (A4 landscape, one scene per page, every visual in its final
+      state, both charts in scene 3; 7 pages). After a change to the HTML, make the PDF
+      again: open it in Chrome or Edge, Print, Save as PDF, landscape, background graphics
+      on. tests/test_doc_numbers.py now also checks the page's test count and lineage
+      column count (folded into the existing tests, so the count stays 425). README and
+      docs/demo.md point to it; the demo is now for the questions afterwards.
+      Still for the author: rehearse with a timer (about one minute per scene); the .pptx
+      is kept, not updated
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 
