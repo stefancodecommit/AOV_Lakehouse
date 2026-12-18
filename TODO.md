@@ -5,7 +5,44 @@ Open work, in the order of `docs/PROJECT.md`. Each phase builds on the one befor
 Rule for every phase: run each new layer on real data and check it before building the
 next layer on top of it.
 
-## Where to continue (status 2026-12-03)
+## Where to continue (status 2026-12-18)
+
+**Latest: the teacher's feedback (2026-12-18)**, details in section "Teacher feedback
+(2026-12-18)" below. Marijn Janssen found the work very extensive and asked for more on
+maintenance (who, costs), business benefits, how the tests ran and their results,
+security, traceability (logging) and lock-in; the presentation is **5 minutes**, the
+submission goes through **Canvas**, and he could not open the .pptx. Done that day, all
+committed and pushed by the author (b4bfe2e, 71eedcf) or committed (308d0e5):
+
+1. **Report** (b4bfe2e): 4.3 how the tests run and the result (425 passed, 18 December),
+   4.5 the traceability chain, 5.2 benefits per user group, 5.3 maintenance (one owner in
+   the data team; hours not known, so a **pilot** of a few monthly runs), costs, security
+   and lock-in; the pilot also in the summary and recommendation 5. Cuts elsewhere to stay
+   under 5,000 words.
+2. **Presentation** (71eedcf): docs/presentatie.html, a 5-minute scrolling story in Dutch
+   (five scenes, keyboard steps, N for speaker notes), and docs/presentatie.pdf, its
+   print. The live demo is now for the questions afterwards. Opened in Firefox by the
+   author; checked by Claude in Chromium only.
+3. **A source for the Azure costs** (308d0e5): recalculated from Microsoft's Azure Retail
+   Prices API (West Europe, 18 December 2026). The old ~EUR 50-200 missed the private
+   endpoints; now **about EUR 100-250 a month** (pilot set-up ~EUR 95). Source in report
+   5.3 and appendix A, in the presentation, and the full calculation in
+   docs/cloud_design.md section 9. Report: **4,985 words**.
+
+**Next time, open:**
+
+- Push 308d0e5 (the cost source), if not done yet.
+- Decide: add the pilot's own figure (~EUR 95 a month, same source) to report 5.3 and the
+  presentation? Offered on 2026-12-18, not answered yet. Mind the word count (4,985).
+- Rehearse the presentation with a timer (about one minute per scene).
+- The report's **submission date** on the title page, then export again
+  (`python -m tools.export_report`) and check the word count (≤5000).
+- Submit through **Canvas**: the report (Word/PDF) and the presentation (the HTML file,
+  with the PDF as a backup).
+- Optional cleanup: Playwright's Chromium (~130 MB) in `~/.cache/ms-playwright`, used
+  only to render the page; not part of the project.
+
+### Status 2026-12-03 (kept as a log)
 
 Built and run on real data: bronze (CBS, KVK, SBI crosswalk) with checks and quarantine
 (CBS bronze with a column per field next to `raw_json`),
