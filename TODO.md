@@ -784,6 +784,46 @@ The one change:
       author's suggestion): the latest hash written in the text. Not done: it would be out of date at the next commit, and a
       wrong hash would claim the tables were built by other code
 
+## Teacher feedback (2026-12-18)
+
+Feedback from Marijn Janssen (by email, in Dutch): "very extensive, from a distance you're
+done". He asked for more on: future **maintenance (who? costs!)**, the **business benefits**,
+**how the tests were run and their results**, how **security** is set up, how
+**traceability (logging)** works, and whether **lock-in** plays a role. Also: submit
+through **Canvas**, and a **5-minute presentation** in January. He could not open the
+PowerPoint.
+
+- [x] **Report** (2026-12-18), in `docs/rapport.md`:
+      4.3 now says how the tests run (`pytest` locally; GitHub Actions on Ubuntu and
+      Windows with lint and the Docker build; one live CBS test on request only) and the
+      **result** (18 December 2026: 425 passed, ~66 s locally; latest CI runs green);
+      4.5 "Herkomst en logging" as a four-step chain (run_id on every row, the run log
+      with times, git commit, input versions, outcome and error, bronze as received with
+      quarantine reports and the KVK upload log, column lineage) plus Dagster's run logs;
+      5.2 benefits per user group (risk management, account managers, product
+      development, efficiency and trust); 5.3 split into maintenance who (one owner in
+      the data team; hours **not known yet**, so a **pilot** of a few monthly runs that
+      measures hours, costs and use, the author's answer), maintenance costs (none
+      locally; Azure ~EUR 50-200/month from docs/cloud_design.md section 9, indicative,
+      to be confirmed in the pilot), security (as built, plus the two real audit
+      findings of October and December, fixed within days) and **lock-in** (open
+      formats, open-source tools, containers; the real dependencies are the sources and
+      one maintainer). The pilot is also in the management summary and as
+      recommendation 5; the pandas 3 recommendation is dropped.
+      Note: the author mentioned Azure Synapse; the cloud design uses Container Apps
+      (option A), so the report quotes that estimate.
+      To stay under 5,000 words (cuts the author agreed to): 4.4 performance shortened,
+      the backtest bullet in 5.1 shortened, "stabiliteit is geen zekerheid" in 5.1
+      dropped (it is randvoorwaarde 2 in 2.3), and small trims in 1.1, 1.2, 2.3, 3.1
+      (two canvas rows), 3.4, 4.1 and 4.2. Exported: **4,979 words** (docx, counted per
+      paragraph). Rendered PDF pages 8-11 checked
+- [ ] **Presentation, 5 minutes** (was: 10 slides ~15 min plus a 5-minute demo).
+      Idea from the author: scrollytelling, an HTML page that opens in any browser (the
+      teacher could not open the .pptx), plus a PDF for Canvas. The live demo does not fit
+      in 5 minutes; keep it for questions
+- [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
+      presentation in a format he can open
+
 ## First real run (done 2026-10-05)
 
 Done on this machine, one layer at a time, using

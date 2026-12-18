@@ -46,7 +46,7 @@ sectorcijfer toepassen op één werkgever, werknemerscijfers gebruiken voor zelf
 premies naar sector differentiëren op een manier die indirect een groep benadeelt. Er worden
 geen persoonsgegevens van verzekerden verwerkt.
 
-**Advies.** Gebruik de index als benchmark naast de eigen cijfers en op groepsniveau;
+**Advies.** Begin met een pilot van enkele maanden. Gebruik de index als benchmark naast de eigen cijfers en op groepsniveau;
 instrueer analisten en accountmanagers over de randvoorwaarden; laat compliance
 premiedifferentiatie beoordelen; en koppel aan eigen schadegegevens pas na een DPIA.
 Technisch zijn een back-up buiten de eigen machine, de overstap naar Azure volgens het
@@ -74,10 +74,8 @@ hele markt** (ook sectoren waar de verzekeraar weinig polissen heeft) en zijn
 
 Het probleem is dat die cijfers verspreid staan over meerdere CBS-tabellen met eigen
 codes, voorlopige en definitieve versies, en een sectorindeling die in 2025 is vernieuwd
-(SBI 2008 naar SBI 2025). Wie ze handmatig combineert, doet dat traag, foutgevoelig en
-niet herhaalbaar. Dit project maakt er een herhaalbaar dataproduct van: de openbare cijfers
-worden automatisch opgehaald, gecontroleerd, gecombineerd en actueel gehouden, met elk getal
-herleidbaar tot de bron.
+(SBI 2008 naar SBI 2025). Handmatig combineren is traag, foutgevoelig en niet herhaalbaar;
+dit project maakt er een automatisch, gecontroleerd en herleidbaar dataproduct van.
 
 ### 1.2 Doelen
 
@@ -89,8 +87,6 @@ herleidbaar tot de bron.
    duur, werkgerelateerdheid, oorzaken), inclusief foutmarges.
 4. **Elk risico wegen naar omvang:** hoeveel bedrijven een sector en grootteklasse omvatten,
    ook bedrijven van zelfstandigen.
-
-De technische doelen volgen uit de eisen in hoofdstuk 2.
 
 ### 1.3 Onderzoeksvragen en aannames
 
@@ -183,8 +179,7 @@ De resultaten zijn alleen bruikbaar onder deze voorwaarden:
 5. **Alleen openbare gegevens.** Koppelen aan eigen polis- of schadegegevens vraagt eerst
    een DPIA en de instemming van de functionaris gegevensbescherming (gezondheidsgegevens,
    AVG artikel 9).
-6. **Prototype-infrastructuur.** Productiegebruik vraagt de cloudomgeving uit het
-   clouddesign, echte geheimen en meldingen.
+6. **Prototype-infrastructuur.** Productie vraagt de cloudomgeving uit het clouddesign.
 
 ## 3. Conceptuele benadering
 
@@ -229,8 +224,8 @@ flowchart TB
 | Workflow | Dagster: schema's, automatische vervolgstappen na nieuwe gegevens, blokkerende controles tussen de lagen |
 | Levenscyclus | alle zes stappen; per stap een README in de repository met een *proof of working* |
 | Opslag | Delta Lake in drie lagen (*medallion*): bronze zoals ontvangen, silver opgeschoond, gold klaar voor gebruik |
-| Veilige infrastructuur | lokaal of Docker Compose, alleen bereikbaar vanaf de eigen machine; een clouddesign voor Azure |
-| Gebruik en evaluatie | de analist werkt met het dashboard; bevindingen lopen via de manager naar risicomanagement en accountmanagers |
+| Veilige infrastructuur | alleen bereikbaar vanaf de eigen machine; clouddesign voor Azure (5.3) |
+| Gebruik en evaluatie | analist, via de manager naar risicomanagement en accountmanagers (2.1) |
 
 ### 3.2 Data-acquisitie en -voorbereiding
 
@@ -289,9 +284,8 @@ Drie integraties maken van losse bronnen één systeem:
    controle en laden zijn gewone code, en pas na een bevestiging door de medewerker wordt
    er geschreven (*human in the loop*).
 
-De onderdelen zijn **los gekoppeld**: de scripts roepen elkaar niet aan, maar delen alleen
-gegevens via de lakehouse. Dagster bepaalt de volgorde en start een laag pas als de laag
-eronder haar controles heeft doorstaan.
+De onderdelen zijn **los gekoppeld**: ze delen alleen gegevens via de lakehouse, en
+Dagster start een laag pas als de laag eronder haar controles heeft doorstaan.
 
 ## 4. Implementatie
 
@@ -302,16 +296,13 @@ Bij elke keuze is gekeken naar wat past bij de omvang (ongeveer 120 MB, met onge
 
 | Tool | Waarvoor | Waarom deze, en niet het alternatief |
 |---|---|---|
-| **Delta Lake** via delta-rs (Python) | opslag van alle lagen | transacties, versies (*time travel*) en een open formaat, zonder Spark of databaseserver; Spark is bedoeld voor clusters en terabytes, hier zou het alleen opstarttijd en geheugen kosten |
-| **pandas** (met pyarrow) | transformaties | ruim voldoende bij deze omvang (silver CBS ongeveer 3 seconden). Polars is overwogen voor het deel dat groeit (KVK); het geheugenprobleem bleek met een incrementele opzet beter op te lossen (4.4) |
+| **Delta Lake** via delta-rs (Python) | opslag van alle lagen | transacties, versies en een open formaat, zonder Spark of databaseserver; Spark is bedoeld voor clusters en terabytes |
+| **pandas** (met pyarrow) | transformaties | ruim voldoende bij deze omvang; Polars is overwogen voor KVK, maar een incrementele opzet loste het geheugenprobleem beter op (4.4) |
 | **Dagster** | workflow | werkt met *assets* en controles per laag, start een laag alleen na nieuwe gegevens en geslaagde controles, en toont herkomst per kolom; een eenvoudige planner (cron) kan dat niet |
 | **Streamlit** met Altair | dashboard | in Python, dus testbaar met dezelfde tests als de pijplijn, en gratis; Power BI is een optie voor later (clouddesign) |
 | **Docker Compose** | uitrol | dezelfde omgeving op elke machine met één commando |
 | **pytest** en **GitHub Actions** | testen | tests bij elke wijziging, op een schone machine met Python 3.12 |
 | **Ollama** met een lokaal taalmodel | KVK-intake | draait op de eigen machine: er gaat niets naar een externe dienst |
-
-Elke laag (bronze, silver, gold; zie 3.1) wordt alleen gebouwd uit de laag eronder, zodat
-elke stap opnieuw kan zonder de bron opnieuw te bevragen.
 
 ### 4.2 Toepassingen: het dashboard en de risico-index
 
@@ -335,44 +326,42 @@ Doordat elk kwartaal wordt gedeeld door het landelijk cijfer van datzelfde kwart
 het seizoenseffect weg en zijn kwartalen direct vergelijkbaar. De index bestaat in twee
 varianten: met alle cijfers en met alleen definitieve cijfers.
 
-Voor de **data engineer** zijn er twee hulpmiddelen: een overzicht van alle tabellen met
-problemen en waarschuwingen, en een viewer die elke tabel, elke versie en
-datakwaliteitsstatistieken toont.
+Voor de **data engineer** tonen een overzicht en een viewer elke tabel en versie, met
+problemen, waarschuwingen en datakwaliteitsstatistieken.
 
 ### 4.3 Testen en validatie
 
-Er zijn **425 geautomatiseerde tests**, van vier soorten:
+**Hoe.** Er zijn **425 geautomatiseerde tests** (pytest), van vier soorten:
 
-- **eenheidstests** op de logica (codes ontleden, controles, de berekening van de
-  risico-index) met kleine, zelfgemaakte gegevens waarvan het juiste antwoord vooraf
-  bekend is;
+- **eenheidstests** op de logica (codes ontleden, controles, de risico-index) met kleine,
+  zelfgemaakte gegevens waarvan het juiste antwoord vooraf bekend is;
 - **integratietests** op echte Delta-tabellen in een tijdelijke map: schrijven,
   herschrijven, een run die halverwege stopt, opnieuw draaien;
-- **paginatests:** elke dashboardpagina wordt zonder browser uitgevoerd, met en zonder
-  "alleen definitieve cijfers";
+- **paginatests:** elke dashboardpagina wordt zonder browser uitgevoerd;
 - **workflowtests:** Dagster voert de stappen uit met de controles ertussen.
 
-De tests draaien bij elke wijziging in **GitHub Actions** op een schone machine met de
-exacte pakketversies, gevolgd door het bouwen van de Docker-image. Dat vond al een echte
+Lokaal start één commando (`pytest`) ze allemaal. Bij elke wijziging draaien ze ook in
+**GitHub Actions**, op een schone Ubuntu- en Windows-machine met de exacte pakketversies,
+gevolgd door een codecontrole (linter) en het bouwen van de Docker-image. Eén extra test
+roept de echte CBS-API aan en draait alleen op verzoek.
+
+**Uitslag** (laatste controle, 18 december 2026): alle 425 tests geslaagd, lokaal in ruim
+een minuut, en de laatste runs in GitHub Actions zijn geslaagd. Onderweg vond CI een echte
 fout (pandas 3 in een nieuwe installatie); sindsdien liggen de versies vast.
 
-Drie aanvullende manieren van valideren:
+Aanvullend gevalideerd:
 
-1. **Opzettelijk gebroken code:** bij belangrijke tests is de code expres kapotgemaakt om
-   te zien of de test dat opmerkt; dat deed hij telkens.
-2. **Vergelijken op de echte gegevens:** na grote wijzigingen moesten de resultaten gelijk
-   blijven. Na het herstructureren van bronze waren alle elf silvertabellen identiek; na
-   de incrementele opzet van KVK ook alle 1.921.911 rijen.
-3. **Controles in de pijplijn zelf:** elke CBS-batch wordt vóór het wegschrijven
-   gecontroleerd, en elke laag wordt gecontroleerd (unieke sleutels, sleutels die in hun
-   dimensie bestaan, één run per laag) voordat de volgende laag wordt gebouwd.
+1. **Opzettelijk gebroken code:** bij belangrijke tests is de code expres kapotgemaakt; de
+   test merkte dat telkens op.
+2. **Vergelijken op de echte gegevens:** na grote wijzigingen bleven de resultaten
+   identiek, bijvoorbeeld alle 1.921.911 KVK-rijen na de incrementele opzet.
+3. **Controles in de pijplijn:** elke batch en elke laag wordt gecontroleerd (unieke
+   sleutels, sleutels die in hun dimensie bestaan) voordat de volgende laag wordt gebouwd.
 
 ### 4.4 Deployment en monitoring
 
 **Uitrol.** Het project draait lokaal of met Docker Compose (Dagster, het dashboard en een
-database voor de rungeschiedenis). De diensten zijn alleen bereikbaar vanaf de eigen
-machine, de containers draaien zonder beheerdersrechten, en de pakketversies zijn overal
-gelijk. Het clouddesign beschrijft de stap naar Azure.
+database voor de rungeschiedenis). Het clouddesign beschrijft de stap naar Azure.
 
 **Workflow.** Dagster haalt op de eerste van de maand de CBS-gegevens op. Is er niets
 nieuws, dan gebeurt er verder niets; anders worden silver en gold opnieuw gebouwd, maar
@@ -381,32 +370,32 @@ medewerker geladen. Er schrijft nooit meer dan één run tegelijk, en maandelijk
 ruimt op volgens vaste bewaartermijnen.
 
 **Monitoring.** Mislukte runs en controles zijn zichtbaar in Dagster; versheidscontroles
-waarschuwen als een bron te oud is of door het CBS is gestopt. Elke silver- en goldrun
-staat in een runlog met tijdstip, codeversie, invoerversies en uitkomst.
+waarschuwen als een bron te oud is of door het CBS is gestopt.
 
-**Prestaties en schaalbaarheid.** Silver CBS duurt ongeveer 3 seconden, gold ongeveer 17,
-silver KVK ongeveer 10. Het onderdeel dat groeit is KVK: elke upload telt 1,9 miljoen
-rijen. Bronze bewaart oudere uploads, omdat KVK alleen het actuele bestand aanbiedt;
-silver verwerkt alleen de nieuwste, want alleen die wordt gebruikt. Het geheugen groeit
-daardoor niet mee met het aantal bewaarde uploads (gemeten: 1,5 GB piek). Een eerdere
-versie hield alle momentopnamen in silver bij; die geschiedenis bleek ongebruikt en is
-geschrapt.
+**Prestaties.** Silver en gold samen bouwen in ongeveer een halve minuut. Silver verwerkt
+alleen de nieuwste KVK-upload (1,9 miljoen rijen), dus het geheugen groeit niet mee met
+het aantal bewaarde uploads (gemeten: 1,5 GB piek).
 
 ### 4.5 Data provenance en uitlegbaarheid
 
-**Herkomst.** Voor elk van de 264 kolommen in silver en gold is vastgelegd uit welke
-kolommen in de laag eronder ze komen en wat ermee gebeurt. Een test faalt zodra een nieuwe
-kolom geen herkomst heeft. De herkomst is te volgen in een interactieve verkenner (van een
-goldkolom terug naar de bronvelden, of andersom), in gegenereerde documentatie en in
-Dagster. Daarnaast draagt elke rij in silver en gold het nummer van de run die haar
-maakte, bewaart bronze elk record precies zoals ontvangen, en krijgt elke afgekeurde batch
-een rapport. Een KVK-momentopname draagt de exportdatum van KVK zelf, uit het bestand.
+**Herkomst en logging.** Elk getal is terug te volgen tot de bron:
+
+1. elke rij in silver en gold draagt het nummer van de run die haar maakte;
+2. het **runlog** legt per run vast: begin- en eindtijd, de codeversie (git-commit), welke
+   versie van elke invoertabel is gelezen, de uitkomst en bij een fout de foutmelding;
+3. bronze bewaart elk record precies zoals ontvangen, met de ophaalbatch; een afgekeurde
+   batch gaat in quarantaine met een rapport, en wie een KVK-bestand liet laden, staat in
+   het uploadlog;
+4. voor elk van de 264 kolommen in silver en gold is vastgelegd uit welke kolommen eronder
+   ze komen en wat ermee gebeurt. Een test faalt zodra een nieuwe kolom geen herkomst
+   heeft. Dit is te volgen in een interactieve verkenner, in documentatie en in Dagster.
+
+Dagster bewaart daarnaast van elke run de logregels en de uitkomst van elke controle.
 
 **Uitlegbaarheid.** De risico-index is met de hand na te rekenen en geeft per rij een
-toelichting in woorden. Bijzondere gevallen zijn zichtbaar gemarkeerd, voorlopige cijfers
-zijn overal herkenbaar, en de enquêtecijfers tonen hun 95%-interval. Zo kan de analist bij
-elk getal zeggen waar het vandaan komt en hoe zeker het is, en precies dat is nodig om een
-bevinding met vertrouwen aan de manager door te geven.
+toelichting in woorden. Bijzondere gevallen zijn gemarkeerd, voorlopige cijfers zijn
+overal herkenbaar, en de enquêtecijfers tonen hun 95%-interval. Zo kan de analist bij elk
+getal zeggen waar het vandaan komt en hoe zeker het is.
 
 ## 5. Evaluatie
 
@@ -441,17 +430,12 @@ verklaring:
 - **Het grootte-effect is niet eenduidig.** Kleine bedrijven verzuimen minder, maar of dat
   komt door het werk, door doorwerken bij ziekte of door hoe verzuim wordt geregistreerd,
   blijkt niet uit de cijfers.
-- **Stabiliteit is geen zekerheid.** De bandbreedte laat zien hoe stabiel een sector is,
-  geen foutmarge.
-- **Het oordeel houdt stand, de trend voorspelt niet.** Een terugtoets bouwde de index
-  voor 13 eerdere kwartalen met alleen de definitieve cijfers tot dat moment (494
-  combinaties): een sector die *hoger* of *lager* scoorde, lag een jaar later in alle
-  gevallen nog aan dezelfde kant van landelijk. Dat komt vooral doordat verzuim per sector
-  weinig verandert: zonder bandbreedte (boven 1 is hoger) klopt 98%. Alle missers vallen
-  in *rond landelijk*: de bandbreedte wijst dus de onzekere oordelen aan. Een stijgende
-  trend zette zich niet vaker voort dan een stabiele (44% tegen 45%), en met alleen
-  definitieve cijfers dalen ineens landbouw en cultuur, sport en recreatie, die met alle
-  cijfers stabiel zijn. Een trend is een aanleiding om te kijken, geen voorspelling.
+- **Het oordeel houdt stand, de trend voorspelt niet.** Een terugtoets over 13 eerdere
+  kwartalen (494 combinaties, alleen definitieve cijfers): een sector die *hoger* of
+  *lager* scoorde, lag een jaar later steeds nog aan dezelfde kant van landelijk; alle
+  missers vallen in *rond landelijk*. Een stijgende trend zette zich niet vaker voort dan
+  een stabiele (44% tegen 45%). Een trend is een aanleiding om te kijken, geen
+  voorspelling.
 - **Datakwaliteit KVK.** Bij 90% van de actieve bedrijven is de sector eenduidig; de rest
   is gemarkeerd. De 381.513 identieke rijen zijn bewaard: zonder KVK-nummer is niet vast te
   stellen of het dubbelingen zijn.
@@ -463,8 +447,17 @@ analist en accountmanager.
 
 ### 5.2 Verwachte voordelen en risico's
 
-**Voordelen.** Een privacyvrije benchmark naast de eigen cijfers, een actueel beeld per
-kwartaal en onderbouwing voor preventiegesprekken, automatisch actueel en herleidbaar.
+**Voordelen voor de bedrijfsvoering.**
+
+- **Risicomanagement:** een onafhankelijke, privacyvrije benchmark van de hele markt naast
+  de eigen portefeuille, elk kwartaal bijgewerkt, zodat stijgend verzuim in een sector
+  zichtbaar is vóórdat het in de schadelast blijkt.
+- **Accountmanagers:** onderbouwing voor preventiegesprekken met werkgevers, inclusief de
+  redenen achter het verzuim in hun sector.
+- **Productontwikkeling:** het aantal bedrijven en zelfstandigen per sector toont hoe groot
+  een doelgroep is.
+- **Efficiëntie en vertrouwen:** wat handwerk was, gebeurt maandelijks automatisch en
+  gecontroleerd, en elk getal is herleidbaar.
 
 **Risico's.** Het risicoregister (in de repository: R1 tot en met R18) laat zien dat de
 grootste risico's niet in de gegevens zitten, maar in het **gebruik** ervan:
@@ -475,25 +468,38 @@ grootste risico's niet in de gegevens zitten, maar in het **gebruik** ervan:
   heeft bijvoorbeeld vooral vrouwelijke werknemers). Dat moet compliance beoordelen
   voordat de index invloed krijgt op premies.
 
-Technisch staat de back-up van de KVK-historie nog op dezelfde schijf als de gegevens: hij
-beschermt tegen vergissingen, niet tegen het verlies van de machine.
+Technisch staat de back-up van de KVK-historie nog op dezelfde schijf als de gegevens.
 
 ### 5.3 Onderhoud, privacy en beveiliging
 
-**Onderhoud.** Het systeem werkt maandelijks automatisch; het enige terugkerende handwerk is
-het KVK-bestand laden. Het maandelijkse onderhoud maakt ook een gecontroleerde back-up, en
-GitHub controleert wekelijks of een gebruikt pakket een bekende kwetsbaarheid heeft.
-Onderhoud is vastgelegd in een README per fase, een
-instructiebestand en de tests. Het grootste onderhoudsrisico is afhankelijkheid van één
-beheerder; een overdracht aan het datateam van de verzekeraar ligt voor de hand.
+**Onderhoud: wie.** Het systeem draait maandelijks automatisch; het handwerk is het
+KVK-bestand laden en fouten opvolgen. Bij de verzekeraar hoort dat bij één eigenaar in het
+datateam. Hoeveel tijd het kost, is nog niet bekend. Daarom adviseer ik een **pilot** van
+enkele maandelijkse runs, waarin het datateam de werkelijke uren, kosten en het gebruik
+door analisten meet vóór een besluit over productie.
 
-**Privacy en beveiliging.** Er worden geen persoonsgegevens van verzekerden verwerkt. Wel
-is een bedrijf op rijniveau herleidbaar (851.804 van de 1,9 miljoen bedrijven zijn uniek op
-regio, SBI-code en startdatum); het dashboard toont daarom alleen aantallen, met kleine
-groepen verborgen. Gebruikersnamen in logbestanden worden na een vaste termijn
-verwijderd. Alles is alleen bereikbaar vanaf de eigen machine; het clouddesign voegt
+**Onderhoud: kosten.** Lokaal zijn er geen licentie- of gegevenskosten: alle software is
+open source en de bronnen zijn gratis. Voor Azure schat het clouddesign **€50 tot €200 per
+maand**, vooral afhankelijk van of diensten buiten werktijd uitschakelen; een budget
+waarschuwt bij overschrijding. Dat is een indicatie, de pilot moet het bevestigen.
+Onderhoud is vastgelegd in een README per fase, een instructiebestand en de tests.
+
+**Beveiliging.** Er worden geen persoonsgegevens van verzekerden verwerkt. Wel is een
+bedrijf op rijniveau herleidbaar (851.804 van de 1,9 miljoen bedrijven zijn uniek op
+regio, SBI-code en startdatum); het dashboard toont daarom alleen aantallen, met groepen
+onder de tien verborgen. Verder: de diensten zijn alleen bereikbaar vanaf de eigen machine,
+containers draaien zonder beheerdersrechten, geheimen staan niet in de code, en
+gebruikersnamen in logs worden na een vaste termijn verwijderd. GitHub controleert
+wekelijks alle pakketten en de Docker-image op bekende kwetsbaarheden; dat vond er twee
+keer (oktober en december 2026), beide binnen enkele dagen opgelost. Het clouddesign voegt
 inloggen, rollen en een kluis voor geheimen toe. Details staan in
 [docs/privacy_and_risks.md](privacy_and_risks.md).
+
+**Lock-in.** Bewust beperkt: open formaten (Delta Lake, Parquet), open-source tools en
+standaardcontainers. Naar een andere cloud gaan vraagt nieuwe infrastructuurcode, geen
+nieuwe pijplijn. De echte afhankelijkheden zijn de bronnen (stopt het CBS een tabel of
+wijzigt KVK zijn bestand, dan moet de pijplijn mee; de controles signaleren dat) en één
+beheerder, wat de overdracht aan het datateam oplost.
 
 ### 5.4 Gebruik van generatieve AI
 
@@ -578,13 +584,14 @@ met deze cijfers van incidenteel handwerk naar een herhaalbaar en gecontroleerd 
    benadeelt, vóórdat de index invloed krijgt op premies.
 4. Koppel de cijfers pas aan eigen schadegegevens **na een DPIA**, in een aparte, strenger
    beveiligde omgeving.
+5. Begin met een **pilot** van enkele maandelijkse runs bij het datateam en meet de uren,
+   kosten en het gebruik vóór een besluit over productie.
 
 **Technisch, in volgorde:**
 
 1. De **back-up** naar een andere schijf of de cloud verplaatsen.
 2. De stap naar **Azure** volgens het clouddesign, met inloggen via Entra ID, geheimen in
    Key Vault en **meldingen** bij fouten.
-3. **pandas 3** ondersteunen, en Polars overwegen als KVK verder groeit.
 
 ---
 
