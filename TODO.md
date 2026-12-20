@@ -914,6 +914,23 @@ PowerPoint.
       aannames...") and of 4.5 Uitlegbaarheid ("Zo kan de analist..."), conclusion 6 in
       6.1 without the self-employed caveat (it is in 2.3 and 5.2), and the closing
       paragraph of 6.1 shortened. Exported: **4,943 words** (new method)
+- [x] **The .pptx checked against the report** (2026-12-20, the author's request). Still
+      right: 425 tests, 1.41, 5 of 19, 0.48 / 1.16, the survey figures, 42 of 65, the 8
+      AI incidents (docs/genai_use.md), t/m 2026 Q3, and slide 7's "34% (1–4
+      werknemers)" (the data's size class WN_1_5, 1-4 employees; the report's "1 tot 5"
+      is CBS's label for the same class). Fixed (the author's choice: fix these and mark
+      the deck as old, not rebuild or delete it): slide 2 "niet bruikbaar" -> "niet overal
+      bruikbaar"; slide 5 "geheugen voor een herbouw van 3,2 naar 1,65 GB" (a measurement
+      of the multi-snapshot silver that was removed) -> "Silver leest alleen de nieuwste
+      KVK-upload: 1,5 GB piek, groeit niet mee"; slide 6 "ruim een derde minder" ->
+      "ongeveer 40% minder" (as the report); slide 10 "Volgende stap: Azure volgens het
+      clouddesign" -> "een pilot van enkele maandelijkse runs, daarna Azure", and its
+      notes name the pilot; slide 1 has a line "Eerdere versie (15 minuten, december
+      2026). De presentatie van 5 minuten: docs/presentatie.html", and its notes say the
+      same. Edited in the slide XML (one text run each, formatting unchanged); rendered
+      with LibreOffice and checked: everything fits. Not changed on purpose: the 15-minute
+      timing, the Demo slide, and the teacher's feedback topics (they are in the
+      scrollytelling page)
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 
