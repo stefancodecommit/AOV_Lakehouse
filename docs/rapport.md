@@ -475,7 +475,9 @@ door analisten meet vóór een besluit over productie.
 **Onderhoud: kosten.** Lokaal zijn er geen licentie- of gegevenskosten: alle software is
 open source en de bronnen zijn gratis. Voor Azure komt het clouddesign op **€100 tot €250
 per maand** (lijstprijzen West-Europa, december 2026; Microsoft, 2026), vooral afhankelijk
-van of diensten buiten werktijd uitschakelen; een budget waarschuwt bij overschrijding.
+van of diensten buiten werktijd uitschakelen. In de opzet voor de pilot, met het dashboard
+alleen tijdens werktijd aan, is dat ongeveer **€95**. Een budget waarschuwt bij
+overschrijding.
 Onderhoud is vastgelegd in een README per fase, een instructiebestand en de tests.
 
 **Beveiliging.** Er worden geen persoonsgegevens van verzekerden verwerkt. Wel is een

@@ -32,8 +32,12 @@ committed and pushed by the author (b4bfe2e, 71eedcf) or committed (308d0e5):
 **Next time, open:**
 
 - Push 308d0e5 (the cost source), if not done yet.
-- Decide: add the pilot's own figure (~EUR 95 a month, same source) to report 5.3 and the
-  presentation? Offered on 2026-12-18, not answered yet. Mind the word count (4,985).
+- ~~Decide: add the pilot's own figure (~EUR 95 a month, same source) to report 5.3 and
+  the presentation?~~ Done 2026-12-20 in the **report only** (the author's request): 5.3
+  says "In de opzet voor de pilot, met het dashboard alleen tijdens werktijd aan, is dat
+  ongeveer EUR 95" after the EUR 100-250 range and its source. Report: **4,960 words**
+  (LibreOffice count). The presentation keeps EUR 100-250; its speaker note already says
+  about EUR 95.
 - Rehearse the presentation with a timer (about one minute per scene).
 - The report's **submission date** on the title page, then export again
   (`python -m tools.export_report`) and check the word count (≤5000) the way LibreOffice
