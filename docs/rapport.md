@@ -113,8 +113,6 @@ Bij deze vragen gelden de volgende **aannames en beperkingen**:
 - **Samenhang, geen oorzaak.** Een sector met hoog verzuim is een groep met een hoger
   risico; de cijfers zeggen niet waarom, en niets over één bedrijf of persoon.
 - **Voorlopige cijfers.** De nieuwste kwartalen zijn voorlopig en kunnen nog wijzigen.
-- **Seizoen.** Verzuim piekt in de winter; vergelijkingen gebeuren daarom met hetzelfde
-  kwartaal een jaar eerder of met een gemiddelde over vier kwartalen.
 - **Openbare gegevens volstaan als benchmark.** Het project neemt aan dat landelijke
   cijfers per sector en grootteklasse een bruikbare referentie zijn naast de eigen
   portefeuille; die aanname moet de verzekeraar zelf toetsen.
@@ -155,11 +153,9 @@ eisen (wat het systeem moet doen) en 27 niet-functionele eisen (hoe goed). De be
 | Onderhoudbaarheid | alle instellingen in één bestand; geautomatiseerde tests bij elke wijziging; dezelfde pakketversies overal |
 | Uitlegbaarheid | het risicomodel is een *white box*: elk getal is met de hand na te rekenen en in woorden uitgelegd |
 
-Daarnaast zijn er zes **organisatorische eisen**, waaronder: een analist die de
-SBI-indeling en foutmarges kan lezen; *human in command* (mensen nemen de beslissingen
-over premies, acceptatie en advies); een eigenaar van het platform die fouten opvolgt en
-maandelijks het KVK-bestand laadt; en betrokkenheid van de functionaris
-gegevensbescherming vóórdat interne gegevens worden gekoppeld.
+Daarnaast zijn er zes **organisatorische eisen**, waaronder *human in command* (mensen
+beslissen over premies, acceptatie en advies) en een eigenaar die fouten opvolgt en het
+KVK-bestand laadt.
 
 **Stand van zaken:** alle *must*-eisen zijn gerealiseerd en aangetoond met tests of
 metingen. Open staan twee lagere eisen: meldingen per e-mail of chat bij fouten (*could*)
@@ -242,8 +238,7 @@ batch gaat met een rapport in quarantaine en wordt de volgende keer opnieuw gepr
 **Silver** geeft de codes betekenis, zet de typen goed en verwijdert de opvulspaties van
 het CBS. Bijzondere gevallen worden **gemarkeerd in plaats van opgelost**: een onbekende
 code, een bedrijf met twee hoofdactiviteiten of een code die in beide SBI-versies bestaat,
-blijft staan met een vlag die uitlegt wat er bijzonder aan is. Zo maakt de pijplijn geen
-aannames die de gebruiker niet kan zien.
+blijft staan met een vlag die uitlegt wat er bijzonder aan is.
 
 ### 3.3 Modelontwerp en trainingsaanpak
 
@@ -394,8 +389,7 @@ Dagster bewaart daarnaast van elke run de logregels en de uitkomst van elke cont
 
 **Uitlegbaarheid.** De risico-index is met de hand na te rekenen en geeft per rij een
 toelichting in woorden. Bijzondere gevallen zijn gemarkeerd, voorlopige cijfers zijn
-overal herkenbaar, en de enquêtecijfers tonen hun 95%-interval. Zo kan de analist bij elk
-getal zeggen waar het vandaan komt en hoe zeker het is.
+overal herkenbaar, en de enquêtecijfers tonen hun 95%-interval.
 
 ## 5. Evaluatie
 
@@ -564,13 +558,11 @@ De antwoorden op de deelvragen:
 5. **Echt of toeval:** voor de zorg wijken 23 van de 65 enquêtematen buiten de foutmarge
    af van landelijk; de rest niet. De index toont de stabiliteit per sector.
 6. **Omvang:** per sector is het aantal bedrijven bekend, ook het aandeel zelfstandigen
-   (in de zorg 87% van ruim 233.000 bedrijven), wat de cijfers bruikbaar maakt voor
-   producten voor zelfstandigen, met de kanttekening dat het verzuim dat van werknemers is.
+   (in de zorg 87% van ruim 233.000 bedrijven).
 
-Als dataproduct voldoet de oplossing aan alle *must*-eisen: zij haalt de gegevens
-automatisch en zonder dubbelingen op, controleert ze op elke laag, maakt elk getal
-herleidbaar en uitlegbaar, en is aangetoond met 425 tests. Daarmee verschuift het werken
-met deze cijfers van incidenteel handwerk naar een herhaalbaar en gecontroleerd proces.
+Als dataproduct voldoet de oplossing aan alle *must*-eisen, aangetoond met 425 tests: het
+werken met deze cijfers verschuift van incidenteel handwerk naar een herhaalbaar en
+gecontroleerd proces.
 
 ### 6.2 Aanbevelingen
 

@@ -36,7 +36,9 @@ committed and pushed by the author (b4bfe2e, 71eedcf) or committed (308d0e5):
   presentation? Offered on 2026-12-18, not answered yet. Mind the word count (4,985).
 - Rehearse the presentation with a timer (about one minute per scene).
 - The report's **submission date** on the title page, then export again
-  (`python -m tools.export_report`) and check the word count (≤5000).
+  (`python -m tools.export_report`) and check the word count (≤5000) the way LibreOffice
+  counts (section "Teacher feedback", item "Word count over the limit"; 4,943 on
+  2026-12-20).
 - Submit through **Canvas**: the report (Word/PDF) and the presentation (the HTML file,
   with the PDF as a backup).
 - Optional cleanup: Playwright's Chromium (~130 MB) in `~/.cache/ms-playwright`, used
@@ -898,6 +900,20 @@ PowerPoint.
       source), the presentation (step text, card, notes, footer) and its PDF. Report
       exported: **4,985 words** (two repeated sentences cut: "De pilot moet het
       bevestigen." in 5.3, "Het clouddesign beschrijft de stap naar Azure." in 4.4)
+- [x] **Word count over the limit** (2026-12-20, found by the author): LibreOffice
+      showed **5,063 words** for build/rapport.docx, where the count logged before said
+      4,985. The old method (words per paragraph from document.xml) misses what a word
+      processor counts too, such as bullet characters and list numbers. **New method,
+      matches LibreOffice within one word:**
+      `soffice --headless --convert-to txt:Text --outdir <dir> build/rapport.docx`, then
+      `wc -w <dir>/rapport.txt` (gave 5,062 against LibreOffice's 5,063). Earlier counts
+      in this log were made the old way and are about 80 too low.
+      Cut ~120 words that repeat other sections: the "Seizoen" assumption in 1.3 (4.2
+      explains the seasonal effect), the organisational requirements in 2.2 shortened to
+      human in command and the owner, the last sentence of 3.2 ("Zo maakt de pijplijn geen
+      aannames...") and of 4.5 Uitlegbaarheid ("Zo kan de analist..."), conclusion 6 in
+      6.1 without the self-employed caveat (it is in 2.3 and 5.2), and the closing
+      paragraph of 6.1 shortened. Exported: **4,943 words** (new method)
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 
