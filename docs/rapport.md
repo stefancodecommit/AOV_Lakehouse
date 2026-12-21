@@ -32,7 +32,7 @@ verzuim is dan landelijk, hoe stabiel dat is en of het stijgt.
   ongeveer 40% lager.
 - Het verzuim **stijgt met de bedrijfsgrootte**: kleine bedrijven zitten op de helft van
   landelijk, grote 16% erboven.
-- De niveaus zijn stabiel: in een **terugtoets** lag een sector die hoger of lager scoorde,
+- De niveaus zijn stabiel: in een **backtest** lag een sector die hoger of lager scoorde,
   een jaar later steeds nog aan dezelfde kant. Een trend beschrijft, maar voorspelt niet.
 - Per sector is bekend hoeveel bedrijven het betreft, ook hoeveel van zelfstandigen.
 
@@ -262,7 +262,7 @@ rekenregels, en niet voor machine learning:
 Er is daarom geen training in de gebruikelijke zin. Wat er wel is, is **kalibratie en
 validatie**: de parameters (een venster van acht kwartalen, een trenddrempel van 0,05 per
 jaar) staan in één configuratiebestand, tests op gegevens met een vooraf bekend
-antwoord bewijzen dat de berekening klopt, en een terugtoets (5.1) toetst de oordelen.
+antwoord bewijzen dat de berekening klopt, en een backtest (5.1) toetst de oordelen.
 
 ### 3.4 Systeemintegratie
 
@@ -424,7 +424,7 @@ verklaring:
 - **Het grootte-effect is niet eenduidig.** Kleine bedrijven verzuimen minder, maar of dat
   komt door het werk, door doorwerken bij ziekte of door hoe verzuim wordt geregistreerd,
   blijkt niet uit de cijfers.
-- **Het oordeel houdt stand, de trend voorspelt niet.** Een terugtoets over 13 eerdere
+- **Het oordeel houdt stand, de trend voorspelt niet.** Een backtest over 13 eerdere
   kwartalen (494 combinaties, alleen definitieve cijfers): een sector die *hoger* of
   *lager* scoorde, lag een jaar later steeds nog aan dezelfde kant van landelijk; alle
   missers vallen in *rond landelijk*. Een stijgende trend zette zich niet vaker voort dan
@@ -553,7 +553,7 @@ De antwoorden op de deelvragen:
    landelijk.
 2. **Bedrijfsgrootte:** het verzuim stijgt met de grootte, van ongeveer de helft van
    landelijk bij kleine bedrijven tot 16% erboven bij grote.
-3. **Stabiliteit:** de niveaus zijn stabiel en hielden in een terugtoets een jaar later
+3. **Stabiliteit:** de niveaus zijn stabiel en hielden in een backtest een jaar later
    stand; de trend beschrijft het verleden en voorspelt niet.
 4. **Wat erachter zit:** in de zorg verzuimen meer mensen, langer en vaker door het werk,
    vooral door besmetting en emotioneel zwaar werk.

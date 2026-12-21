@@ -16,7 +16,7 @@ analist trekt de conclusie, niet het model.
 
 **2. Hoe weet je dat de index klopt, en dat hij iets zegt?**
 *Antwoord:* Twee dingen. Tests op gegevens met een vooraf bekend antwoord bewijzen dat de
-berekening klopt. En een terugtoets: voor 13 eerdere kwartalen is de index gebouwd met
+berekening klopt. En een backtest: voor 13 eerdere kwartalen is de index gebouwd met
 alleen de cijfers tot dat moment. Een sector die *hoger* of *lager* scoorde, lag een jaar
 later in alle 440 gevallen nog aan dezelfde kant van landelijk. Kanttekening: de
 meetmomenten overlappen, dus 100% overschat het bewijs wat. En eerlijk: verzuim per
@@ -27,7 +27,7 @@ voegt toe dat hij zegt welke oordelen onzeker zijn.
 
 **3. Wat zegt de trend dan?**
 *Antwoord:* Wat er de afgelopen twee jaar gebeurde, niet wat er gaat gebeuren. In de
-terugtoets steeg een *stijgende* sector het jaar daarna niet vaker verder dan een stabiele
+backtest steeg een *stijgende* sector het jaar daarna niet vaker verder dan een stabiele
 (44% tegen 45%). Daarom zegt het dashboard: een trend is geen voorspelling. Bij pure ruis
 zou je zelfs een terugval zien (terugkeer naar het gemiddelde); de echte cijfers doen het
 iets beter dan ruis, maar niet genoeg om te voorspellen.
@@ -150,7 +150,7 @@ afgevinkt item aan het licht brachten.
 *Evidence:* `docs/genai_use.md`, sections 4 and 5.
 
 **19. Wat zou je anders doen?**
-*Antwoord (in je eigen woorden):* bijvoorbeeld eerder een terugtoets van het model doen, of
+*Antwoord (in je eigen woorden):* bijvoorbeeld eerder een backtest van het model doen, of
 eerder iemand anders laten meekijken (de review vond een echte, latente fout).
 
 ## Operations

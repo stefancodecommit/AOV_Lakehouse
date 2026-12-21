@@ -984,6 +984,11 @@ PowerPoint.
       large "preventie" label and an arrow to the sick-day calendar of scene 1, now with
       two red crosses instead of nine (prevention leads to fewer sick days); no people.
       Checked light and dark; PDF unchanged (drawings are not printed)
+- [x] **"terugtoets" -> "backtest"** (2026-12-21, the author: a literal translation;
+      Dutch risk management says backtest, and the code and English docs already do).
+      Changed everywhere in Dutch text: report (summary, 3.3, 5.1, 6.1), the presentation
+      (scene 3), Q&A practice (3x), demo script (1x), and the speaker note of slide 7 in
+      the .pptx. Report exported: 4,970 words (unchanged); presentation PDF made again
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
       (planned by the author for 2026-12-22)
