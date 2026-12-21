@@ -220,7 +220,7 @@ flowchart TB
 | Workflow | Dagster: schema's, automatische vervolgstappen na nieuwe gegevens, blokkerende controles tussen de lagen |
 | Levenscyclus | alle zes stappen; per stap een README in de repository met een *proof of working* |
 | Opslag | Delta Lake in drie lagen (*medallion*): bronze zoals ontvangen, silver opgeschoond, gold klaar voor gebruik |
-| Veilige infrastructuur | alleen bereikbaar vanaf de eigen machine; clouddesign voor Azure (5.3) |
+| Veilige infrastructuur | lokaal of in Docker, nu alleen bereikbaar vanaf de eigen machine; dezelfde containers kunnen vrijwel ongewijzigd naar Azure (clouddesign, 5.3) |
 | Gebruik en evaluatie | analist, via de manager naar risicomanagement en accountmanagers (2.1) |
 
 ### 3.2 Data-acquisitie en -voorbereiding

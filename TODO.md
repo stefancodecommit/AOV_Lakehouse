@@ -950,6 +950,14 @@ PowerPoint.
       request: the literal Dutch term is rarely used in practice; one word, Dutch compound
       spelling). Only place in the Dutch documents. Exported again: 4,960 words
       (LibreOffice count), unchanged
+- [x] **Report 3.1, canvas row "Veilige infrastructuur"** (2026-12-21, the author's
+      question: "alleen bereikbaar vanaf de eigen machine" read as a contradiction with
+      moving to the cloud). Not a contradiction (who can reach the services is a setting,
+      127.0.0.1; where the code runs is portable, Docker), but the row put both side by
+      side without the link. Now "lokaal of in Docker, nu alleen bereikbaar vanaf de eigen
+      machine; dezelfde containers kunnen vrijwel ongewijzigd naar Azure (clouddesign,
+      5.3)". The other three mentions (2.2 requirements table, the canvas figure, 5.3)
+      left as they are. Exported: 4,970 words (LibreOffice count); PDF page 6 checked
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 
