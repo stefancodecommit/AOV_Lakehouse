@@ -946,6 +946,10 @@ PowerPoint.
       the page now ends with "Vragen? / Dank u wel" and the link to the code. PDF made
       again (7 pages). The same day the last speaker note lost "Dank u wel; ik laat graag
       het dashboard live zien." (speaker notes are not in the PDF, so the PDF stays as it is)
+- [x] **Report 4.3: "eenheidstests" -> "unittests"** (2026-12-21, the author's
+      request: the literal Dutch term is rarely used in practice; one word, Dutch compound
+      spelling). Only place in the Dutch documents. Exported again: 4,960 words
+      (LibreOffice count), unchanged
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 

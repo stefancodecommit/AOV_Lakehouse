@@ -328,7 +328,7 @@ problemen, waarschuwingen en datakwaliteitsstatistieken.
 
 **Hoe.** Er zijn **425 geautomatiseerde tests** (pytest), van vier soorten:
 
-- **eenheidstests** op de logica (codes ontleden, controles, de risico-index) met kleine,
+- **unittests** op de logica (codes ontleden, controles, de risico-index) met kleine,
   zelfgemaakte gegevens waarvan het juiste antwoord vooraf bekend is;
 - **integratietests** op echte Delta-tabellen in een tijdelijke map: schrijven,
   herschrijven, een run die halverwege stopt, opnieuw draaien;
