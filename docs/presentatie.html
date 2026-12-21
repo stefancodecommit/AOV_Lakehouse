@@ -23,6 +23,16 @@
   --muted: #898781; --grid: #e1e0d9; --axis: #c3c2b7;
   --above: #e34948; --below: #2a78d6; --around: #898781; --accent: #2a78d6;
   --bronze: #a8672a; --silver: #7d8a96; --gold: #b8901c;
+  /* the illustrations: lines and soft fills mixed from the palette, so dark mode follows */
+  --illu-line: #3d3c39;
+  --illu-a: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  --illu-b: color-mix(in srgb, var(--bronze) 28%, var(--surface));
+  --illu-c: color-mix(in srgb, var(--above) 22%, var(--surface));
+  --illu-d: color-mix(in srgb, var(--gold) 38%, var(--surface));
+  --illu-s: color-mix(in srgb, var(--silver) 30%, var(--surface));
+  --illu-n: var(--surface-2);
+  --illu-w: var(--surface);
+  --illu-hair: color-mix(in srgb, var(--ink-2) 45%, var(--surface));
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -31,6 +41,7 @@
     --muted: #898781; --grid: #2c2c2a; --axis: #383835;
     --above: #e66767; --below: #3987e5; --around: #898781; --accent: #3987e5;
     --bronze: #c98a4b; --silver: #a3afba; --gold: #d6b04a;
+    --illu-line: #c3c2b7;
   }
 }
 * { box-sizing: border-box; }
@@ -52,9 +63,33 @@ body {
 .hero p { color: var(--ink-2); max-width: 46ch; margin: 0 0 .5em; }
 .hero .hint { margin-top: 3em; font-size: 14px; color: var(--muted); }
 
+/* Illustrations (inline SVG line art; decoration only, hidden from screen readers) */
+.illu { display: block; width: 100%; height: auto; overflow: visible; }
+.illu * { fill: none; stroke: var(--illu-line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.illu .thin { stroke-width: 2; }
+.illu .fa { fill: var(--illu-a); } .illu .fb { fill: var(--illu-b); } .illu .fc { fill: var(--illu-c); }
+.illu .fd { fill: var(--illu-d); } .illu .fs { fill: var(--illu-s); } .illu .fn { fill: var(--illu-n); }
+.illu .fw { fill: var(--illu-w); } .illu .fh { fill: var(--illu-hair); }
+.illu .dot { fill: var(--illu-line); stroke: none; }
+.illu .stripe { stroke: var(--gold); stroke-width: 5; }
+.illu .mark { stroke: var(--above); stroke-width: 2.5; }
+.illu .ok { stroke: var(--accent); stroke-width: 3.5; }
+.illu .glass { fill-opacity: .55; }
+.illu .handle { stroke-width: 11; }
+.illu .frame { stroke-width: 3.5; }
+.illu text { fill: var(--ink-2); stroke: none; font: 600 13px system-ui, sans-serif; }
+.illu text.big { font-size: 22px; fill: var(--ink); }
+.hero#start { position: relative; background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.hero-art { position: absolute; right: 6vw; top: 50%; transform: translateY(-50%); width: min(38vw, 560px); }
+.scene { --tint: transparent; background: color-mix(in srgb, var(--tint) 5%, var(--surface)); }
+#s1, #s4 { --tint: var(--accent); } #s2, #s5 { --tint: var(--gold); }
+.scene-title { display: flex; justify-content: space-between; align-items: center; gap: 4vw;
+  min-height: 80vh; }
+.scene-art { flex: none; width: min(40vw, 520px); }
+
 /* A scene: steps on the left, a sticky visual on the right */
 .scene { display: grid; grid-template-columns: minmax(300px, 34%) 1fr; gap: 4vw; padding: 0 5vw; }
-.scene-title { grid-column: 1 / -1; padding-top: 10vh; }
+.scene-title { grid-column: 1 / -1; padding-top: 4vh; }
 .scene-title .num { color: var(--accent); font-weight: 700; font-size: 15px; letter-spacing: .05em; }
 .scene-title h2 { font-size: clamp(28px, 3.4vw, 44px); margin: .1em 0 0; line-height: 1.15; }
 .steps { padding-bottom: 30vh; }
@@ -157,6 +192,11 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
   .step { min-height: 50vh; }
   .flow { grid-template-columns: 1fr; } .node:not(:last-child)::after { content: none; }
   .tiles, .value .row2, .rail { grid-template-columns: 1fr; }
+  .scene-title { flex-direction: column; align-items: flex-start; min-height: auto; }
+  .scene-art { width: 80%; }
+}
+@media (max-width: 1100px) {
+  .hero-art { position: static; transform: none; width: min(80vw, 460px); margin-top: 2em; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; } * { transition: none !important; }
@@ -167,10 +207,12 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
   @page { size: A4 landscape; margin: 12mm; }
   body { font-size: 12pt; background: #fff; }
   .progress, .nav, .hero .hint, .note, details.table, .tooltip { display: none !important; }
+  .hero-art, .scene-art { display: none !important; }
+  .scene, .hero#start { background: none; }
   .hero { min-height: auto; padding: 30mm 10mm; page-break-after: always; }
   .scene { display: grid; grid-template-columns: 38% 1fr; gap: 8mm; padding: 0;
     page-break-before: always; break-inside: avoid; }
-  .scene-title { padding-top: 0; }
+  .scene-title { padding-top: 0; min-height: auto; display: block; }
   .steps { padding: 0; }
   .step { min-height: auto; opacity: 1; margin-bottom: 3mm; }
   .step h3 { font-size: 13pt; } .step p { font-size: 10.5pt; margin-bottom: 1mm; }
@@ -199,11 +241,13 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
   <p>Een privacyvrije benchmark voor een inkomensverzekeraar, uit openbare gegevens van het CBS en de KVK.</p>
   <p>Stefan Schurgers · docent prof.dr.ir. M. Janssen · januari 2027</p>
   <div class="hint">Scroll, of druk op ↓ / spatie. N toont de spreektekst.</div>
+  <div class="hero-art"><svg class="illu" viewBox="0 0 540 300" aria-hidden="true" focusable="false" data-illu="werkenden uit vier sectoren"><path d="M 20 288 H 520"/><g transform="translate(80 285) scale(1.0)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -42 -110 -38 -78 M 26 -135 Q 42 -110 38 -78"/><rect class="fa" x="-28" y="-150" width="56" height="100" rx="16"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -23 -176 Q -30 -190 -18 -196 Q -14 -208 0 -203 Q 14 -208 18 -196 Q 30 -190 23 -176 Q 12 -188 0 -186 Q -12 -188 -23 -176 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/><rect class="fw" x="-15" y="-208" width="30" height="11" rx="3"/><path class="thin" d="M 0 -206 V -199 M -3.5 -202.5 H 3.5"/><path class="thin" d="M 10 -130 h 10 v 12 h -10 z M 14 -134 V -124"/></g><g transform="translate(205 285) scale(1.0)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -42 -110 -38 -78 M 26 -135 Q 42 -110 38 -78"/><rect class="fb" x="-28" y="-150" width="56" height="100" rx="16"/><ellipse class="fh" cx="25" cy="-170" rx="7" ry="13"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -22 -178 Q -22 -201 0 -200 Q 22 -201 22 -178 Q 12 -190 0 -189 Q -12 -190 -22 -178 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/><path class="fd" d="M -24 -183 Q -24 -210 0 -210 Q 24 -210 24 -183 Z"/><path d="M -31 -183 H 31"/><path class="stripe" d="M -27 -118 H 27 M -27 -96 H 27"/></g><g transform="translate(325 285) scale(1.0)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -42 -110 -38 -78 M 26 -135 Q 50 -124 64 -118"/><rect class="fw" x="-28" y="-150" width="56" height="100" rx="16"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -22 -178 Q -22 -201 0 -200 Q 22 -201 22 -178 Q 12 -190 0 -189 Q -12 -190 -22 -178 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/><path class="fw" d="M -17 -194 Q -31 -199 -24 -214 Q -18 -229 0 -222 Q 18 -229 24 -214 Q 31 -199 17 -194 Z"/><rect class="fw" x="-17" y="-199" width="34" height="8" rx="2"/><circle class="dot" cx="-8" cy="-132" r="2.4"/><circle class="dot" cx="-8" cy="-112" r="2.4"/><circle class="dot" cx="8" cy="-132" r="2.4"/><circle class="dot" cx="8" cy="-112" r="2.4"/></g><ellipse class="fn" cx="410" cy="167" rx="17" ry="6"/><path d="M 389 167 H 393"/><path class="thin" d="M 404 152 q -4 -8 0 -14 M 414 150 q -4 -8 0 -14"/><g transform="translate(465 285) scale(1.0)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -34 -108 -20 -96 M 26 -135 Q 34 -108 20 -96"/><rect class="fc" x="-28" y="-150" width="56" height="100" rx="16"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -22 -178 Q -22 -201 0 -200 Q 22 -201 22 -178 Q 12 -190 0 -189 Q -12 -190 -22 -178 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/><circle cx="-7" cy="-176" r="6.5"/><circle cx="7" cy="-176" r="6.5"/><path class="thin" d="M -0.5 -176 H 0.5"/><rect class="fw" x="-26" y="-104" width="52" height="30" rx="3"/><path class="thin" d="M -30 -74 H 30"/></g></svg></div>
 </section>
 
 <!-- ============ 1. The question ============ -->
 <section class="scene" id="s1">
-  <div class="scene-title"><div class="num">1 · DE VRAAG</div><h2>Waar is het verzuimrisico hoger?</h2></div>
+  <div class="scene-title"><div><div class="num">1 · DE VRAAG</div><h2>Waar is het verzuimrisico hoger?</h2></div>
+    <div class="scene-art"><svg class="illu" viewBox="0 0 400 250" aria-hidden="true" focusable="false" data-illu="ziek thuis onder de paraplu van de verzekeraar"><rect class="fw" x="250" y="40" width="124" height="112" rx="6"/><rect class="fc" x="250" y="40" width="124" height="24" rx="6"/><path d="M 272 34 V 46 M 352 34 V 46"/><text x="312" y="57" text-anchor="middle">ziekgemeld</text><rect class="thin" x="260" y="72" width="16" height="13" rx="2"/><rect class="thin" x="282" y="72" width="16" height="13" rx="2"/><rect class="thin" x="304" y="72" width="16" height="13" rx="2"/><rect class="thin" x="326" y="72" width="16" height="13" rx="2"/><rect class="thin" x="348" y="72" width="16" height="13" rx="2"/><rect class="thin" x="260" y="91" width="16" height="13" rx="2"/><rect class="thin" x="282" y="91" width="16" height="13" rx="2"/><rect class="thin" x="304" y="91" width="16" height="13" rx="2"/><path class="mark" d="M 307 94 L 317 101 M 317 94 L 307 101"/><rect class="thin" x="326" y="91" width="16" height="13" rx="2"/><path class="mark" d="M 329 94 L 339 101 M 339 94 L 329 101"/><rect class="thin" x="348" y="91" width="16" height="13" rx="2"/><path class="mark" d="M 351 94 L 361 101 M 361 94 L 351 101"/><rect class="thin" x="260" y="110" width="16" height="13" rx="2"/><path class="mark" d="M 263 113 L 273 120 M 273 113 L 263 120"/><rect class="thin" x="282" y="110" width="16" height="13" rx="2"/><path class="mark" d="M 285 113 L 295 120 M 295 113 L 285 120"/><rect class="thin" x="304" y="110" width="16" height="13" rx="2"/><path class="mark" d="M 307 113 L 317 120 M 317 113 L 307 120"/><rect class="thin" x="326" y="110" width="16" height="13" rx="2"/><path class="mark" d="M 329 113 L 339 120 M 339 113 L 329 120"/><rect class="thin" x="348" y="110" width="16" height="13" rx="2"/><path class="mark" d="M 351 113 L 361 120 M 361 113 L 351 120"/><rect class="thin" x="260" y="129" width="16" height="13" rx="2"/><path class="mark" d="M 263 132 L 273 139 M 273 132 L 263 139"/><rect class="thin" x="282" y="129" width="16" height="13" rx="2"/><rect class="thin" x="304" y="129" width="16" height="13" rx="2"/><rect class="thin" x="326" y="129" width="16" height="13" rx="2"/><rect class="thin" x="348" y="129" width="16" height="13" rx="2"/><rect class="fb" x="78" y="112" width="104" height="92" rx="20"/><rect class="fb" x="64" y="158" width="26" height="56" rx="11"/><rect class="fb" x="170" y="158" width="26" height="56" rx="11"/><rect class="fb" x="70" y="196" width="120" height="26" rx="9"/><path d="M 82 222 V 240 M 178 222 V 240 M 30 242 H 230"/><rect class="fn" x="106" y="150" width="48" height="48" rx="14"/><circle class="fw" cx="130" cy="128" r="21"/><path class="fh" d="M 109 125 Q 109 104 130 105 Q 151 104 151 125 Q 141 114 130 115 Q 119 114 109 125 Z"/><path d="M 120 128 Q 124 131 128 128 M 132 128 Q 136 131 140 128 M 125 140 Q 130 138 135 140"/><path class="fa" d="M 96 178 Q 130 168 164 178 L 170 214 Q 130 224 90 214 Z"/><path class="thin" d="M 100 192 Q 130 184 160 192 M 98 204 Q 130 196 164 204"/><rect class="fw" x="150" y="160" width="17" height="19" rx="3"/><path d="M 167 165 q 7 4 0 9"/><path class="thin" d="M 154 154 q -4 -6 0 -12 M 162 154 q -4 -6 0 -12"/><path class="fd" d="M 58 82 Q 130 4 202 82 Q 184 70 166 82 Q 148 70 130 82 Q 112 70 94 82 Q 76 70 58 82 Z"/><path d="M 130 24 V 16 M 130 82 V 96 q 0 8 -7 8"/></svg></div></div>
   <div class="steps">
     <div class="step" data-scene="1" data-state="0">
       <h3>Schaderisico is verzuimrisico</h3>
@@ -252,7 +296,8 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
 
 <!-- ============ 2. The approach ============ -->
 <section class="scene" id="s2">
-  <div class="scene-title"><div class="num">2 · DE AANPAK</div><h2>Van openbare tabel naar betrouwbaar getal</h2></div>
+  <div class="scene-title"><div><div class="num">2 · DE AANPAK</div><h2>Van openbare tabel naar betrouwbaar getal</h2></div>
+    <div class="scene-art"><svg class="illu" viewBox="0 0 430 200" aria-hidden="true" focusable="false" data-illu="een lopende band van bronze via silver naar gold"><rect class="fw" x="22" y="78" width="56" height="70" rx="5"/><rect class="fw" x="32" y="66" width="56" height="70" rx="5"/><path class="thin" d="M 42 84 H 78 M 42 96 H 78 M 42 108 H 70"/><text x="55" y="170" text-anchor="middle">CBS · KVK</text><path d="M 92 118 Q 104 118 108 132"/><path d="M 104 128 L 108 134 L 113 128"/><rect class="fn" x="100" y="160" width="222" height="24" rx="12"/><circle class="fw" cx="116" cy="172" r="7"/><circle class="fw" cx="154" cy="172" r="7"/><circle class="fw" cx="192" cy="172" r="7"/><circle class="fw" cx="230" cy="172" r="7"/><circle class="fw" cx="268" cy="172" r="7"/><circle class="fw" cx="306" cy="172" r="7"/><rect class="fb" x="120" y="114" width="50" height="44" rx="6"/><text class="big" x="145" y="143" text-anchor="middle">B</text><rect class="fs" x="184" y="114" width="50" height="44" rx="6"/><text class="big" x="209" y="143" text-anchor="middle">S</text><rect class="fd" x="248" y="114" width="50" height="44" rx="6"/><text class="big" x="273" y="143" text-anchor="middle">G</text><path class="thin" d="M 112 124 H 100 M 112 136 H 94 M 112 148 H 102"/><rect class="fw" x="332" y="62" width="82" height="62" rx="6"/><path d="M 373 124 V 140 M 356 142 H 390"/><rect class="fc" x="344" y="96" width="10" height="18" rx="2"/><rect class="fa" x="360" y="84" width="10" height="30" rx="2"/><rect class="fa" x="376" y="102" width="10" height="12" rx="2"/><rect class="fa" x="392" y="90" width="10" height="24" rx="2"/><path d="M 326 156 Q 340 156 352 146"/><path d="M 345 145 L 353 145 L 352 153"/></svg></div></div>
   <div class="steps">
     <div class="step" data-scene="2" data-state="0">
       <h3>Maandelijks automatisch ophalen</h3>
@@ -301,7 +346,8 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
 
 <!-- ============ 3. The result ============ -->
 <section class="scene" id="s3">
-  <div class="scene-title"><div class="num">3 · HET RESULTAAT</div><h2>De zorg springt eruit, en groot verzuimt meer dan klein</h2></div>
+  <div class="scene-title"><div><div class="num">3 · HET RESULTAAT</div><h2>De zorg springt eruit, en groot verzuimt meer dan klein</h2></div>
+    <div class="scene-art"><svg class="illu" viewBox="0 0 430 242" aria-hidden="true" focusable="false" data-illu="zorg met meer, horeca met minder verzuim"><rect class="fw frame" x="8" y="8" width="200" height="226" rx="8"/><rect class="fw frame" x="222" y="8" width="200" height="226" rx="8"/><rect class="fw" x="104" y="160" width="92" height="28" rx="6"/><path d="M 104 150 V 212 M 196 172 V 212"/><ellipse class="fw" cx="122" cy="154" rx="15" ry="7"/><circle class="fw" cx="124" cy="146" r="10"/><path class="fa" d="M 134 152 H 192 Q 196 152 196 158 V 166 H 134 Z"/><g transform="translate(70 222) scale(0.78)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -42 -110 -38 -78 M 26 -135 Q 42 -110 38 -78"/><rect class="fs" x="-28" y="-150" width="56" height="100" rx="16"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -22 -178 Q -22 -201 0 -200 Q 22 -201 22 -178 Q 12 -190 0 -189 Q -12 -190 -22 -178 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/><rect class="fw" x="-15" y="-208" width="30" height="11" rx="3"/><path class="thin" d="M 0 -206 V -199 M -3.5 -202.5 H 3.5"/><path class="thin" d="M 10 -130 h 10 v 12 h -10 z M 14 -134 V -124"/></g><rect class="fc" x="20" y="20" width="96" height="28" rx="14"/><text x="68" y="39" text-anchor="middle">zorg +41%</text><rect class="fn" x="320" y="150" width="88" height="70" rx="6"/><circle class="thin" cx="342" cy="190" r="7"/><circle class="thin" cx="386" cy="190" r="7"/><path d="M 336 150 V 140 H 392 V 150"/><path d="M 330 140 H 398"/><path class="thin" d="M 350 132 q -5 -9 0 -18 M 364 130 q -5 -9 0 -18 M 378 132 q -5 -9 0 -18"/><g transform="translate(282 222) scale(0.78)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -42 -110 -38 -78 M 26 -135 Q 42 -110 38 -78"/><rect class="fw" x="-28" y="-150" width="56" height="100" rx="16"/><ellipse class="fh" cx="25" cy="-170" rx="7" ry="13"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -22 -178 Q -22 -201 0 -200 Q 22 -201 22 -178 Q 12 -190 0 -189 Q -12 -190 -22 -178 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/><path class="fw" d="M -17 -194 Q -31 -199 -24 -214 Q -18 -229 0 -222 Q 18 -229 24 -214 Q 31 -199 17 -194 Z"/><rect class="fw" x="-17" y="-199" width="34" height="8" rx="2"/><circle class="dot" cx="-8" cy="-132" r="2.4"/><circle class="dot" cx="-8" cy="-112" r="2.4"/><circle class="dot" cx="8" cy="-132" r="2.4"/><circle class="dot" cx="8" cy="-112" r="2.4"/></g><rect class="fa" x="300" y="20" width="110" height="28" rx="14"/><text x="355" y="39" text-anchor="middle">horeca −40%</text></svg></div></div>
   <div class="steps">
     <div class="step" data-scene="3" data-state="0">
       <h3>5 van de 19 sectoren liggen hoger</h3>
@@ -360,7 +406,8 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
 
 <!-- ============ 4. Trust ============ -->
 <section class="scene" id="s4">
-  <div class="scene-title"><div class="num">4 · KUN JE EROP VERTROUWEN?</div><h2>Getest, herleidbaar, beveiligd, zonder lock-in</h2></div>
+  <div class="scene-title"><div><div class="num">4 · KUN JE EROP VERTROUWEN?</div><h2>Getest, herleidbaar, beveiligd, zonder lock-in</h2></div>
+    <div class="scene-art"><svg class="illu" viewBox="0 0 360 240" aria-hidden="true" focusable="false" data-illu="een gecontroleerde checklist en een slot"><rect class="fw" x="96" y="32" width="150" height="190" rx="10"/><rect class="fn" x="141" y="20" width="60" height="24" rx="7"/><rect class="fw" x="112" y="70" width="20" height="20" rx="4"/><path class="ok" d="M 116 80 L 121 85 L 129 74"/><path class="thin" d="M 144 76 H 226 M 144 85 H 200"/><rect class="fw" x="112" y="106" width="20" height="20" rx="4"/><path class="ok" d="M 116 116 L 121 121 L 129 110"/><path class="thin" d="M 144 112 H 226 M 144 121 H 188"/><rect class="fw" x="112" y="142" width="20" height="20" rx="4"/><path class="ok" d="M 116 152 L 121 157 L 129 146"/><path class="thin" d="M 144 148 H 226 M 144 157 H 176"/><rect class="fw" x="112" y="178" width="20" height="20" rx="4"/><path class="ok" d="M 116 188 L 121 193 L 129 182"/><path class="thin" d="M 144 184 H 226 M 144 193 H 164"/><circle class="fa glass" cx="256" cy="156" r="40"/><path class="handle" d="M 285 185 L 324 224"/><path d="M 50 170 V 156 Q 62 138 74 156 V 170"/><rect class="fd" x="40" y="168" width="44" height="36" rx="6"/><circle class="dot" cx="62" cy="183" r="3.5"/><path d="M 62 186 V 194"/></svg></div></div>
   <div class="steps">
     <div class="step" data-scene="4" data-state="0">
       <h3>Getest: alle 425 tests geslaagd</h3>
@@ -411,7 +458,8 @@ footer { padding: 6vh 5vw 8vh; color: var(--muted); font-size: 13px; border-top:
 
 <!-- ============ 5. Value and advice ============ -->
 <section class="scene" id="s5">
-  <div class="scene-title"><div class="num">5 · WAARDE EN ADVIES</div><h2>Begin met een pilot</h2></div>
+  <div class="scene-title"><div><div class="num">5 · WAARDE EN ADVIES</div><h2>Begin met een pilot</h2></div>
+    <div class="scene-art"><svg class="illu" viewBox="0 0 430 270" aria-hidden="true" focusable="false" data-illu="accountmanager en werkgever geven elkaar een hand"><rect class="fn" x="330" y="108" width="80" height="152" rx="4"/><rect class="fw" x="342" y="122" width="12" height="16" rx="2"/><rect class="fw" x="364" y="122" width="12" height="16" rx="2"/><rect class="fw" x="386" y="122" width="12" height="16" rx="2"/><rect class="fw" x="342" y="152" width="12" height="16" rx="2"/><rect class="fw" x="364" y="152" width="12" height="16" rx="2"/><rect class="fw" x="386" y="152" width="12" height="16" rx="2"/><rect class="fw" x="342" y="182" width="12" height="16" rx="2"/><rect class="fw" x="364" y="182" width="12" height="16" rx="2"/><rect class="fw" x="386" y="182" width="12" height="16" rx="2"/><rect class="fw" x="342" y="212" width="12" height="16" rx="2"/><rect class="fw" x="364" y="212" width="12" height="16" rx="2"/><rect class="fw" x="386" y="212" width="12" height="16" rx="2"/><path d="M 20 262 H 420"/><g transform="translate(140 260) scale(1.0)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -42 -110 -38 -80 M 26 -135 Q 50 -124 70 -116"/><rect class="fa" x="-28" y="-150" width="56" height="100" rx="16"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -22 -178 Q -22 -201 0 -200 Q 22 -201 22 -178 Q 12 -190 0 -189 Q -12 -190 -22 -178 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/></g><rect class="fd" x="84" y="180" width="36" height="26" rx="4"/><path d="M 95 180 V 174 H 109 V 180"/><g transform="translate(280 260) scale(1.0)"><path d="M -10 -55 L -12 -3 M 10 -55 L 12 -3 M -12 -3 L -23 -3 M 12 -3 L 23 -3"/><path d="M -26 -135 Q -50 -124 -70 -116 M 26 -135 Q 42 -110 38 -80"/><rect class="fb" x="-28" y="-150" width="56" height="100" rx="16"/><circle class="fw" cx="0" cy="-175" r="22"/><path class="fh" d="M -23 -176 Q -30 -190 -18 -196 Q -14 -208 0 -203 Q 14 -208 18 -196 Q 30 -190 23 -176 Q 12 -188 0 -186 Q -12 -188 -23 -176 Z"/><circle class="dot" cx="-7" cy="-176" r="2.4"/><circle class="dot" cx="7" cy="-176" r="2.4"/><path d="M -7 -165 Q 0 -159 7 -165"/></g><ellipse class="fw" cx="210" cy="144" rx="10" ry="7"/><path class="fw" d="M 158 14 H 262 Q 278 14 278 30 V 40 Q 278 56 262 56 H 222 L 210 70 L 204 56 H 158 Q 142 56 142 40 V 30 Q 142 14 158 14 Z"/><text x="210" y="41" text-anchor="middle">preventie</text></svg></div></div>
   <div class="steps">
     <div class="step" data-scene="5" data-state="0">
       <h3>Wat het de verzekeraar oplevert</h3>
@@ -603,7 +651,8 @@ Object.values(SCENES).forEach(f => f(0));
 drawChart(SIZES, () => ({bright: true, label: true}), document.getElementById("chart-sizes"));
 
 // ---- keys for presenting: one key press = one step ----
-const stops = [document.getElementById("start"), ...steps, document.getElementById("end")];
+// stops in page order: the title page, each scene's opener (heading and drawing), its steps, the end
+const stops = [...document.querySelectorAll("#start, .scene-title, .step, #end")];
 function here() {   // the stop nearest to the middle of the screen
   const mid = innerHeight / 2;
   let best = 0, dist = Infinity;
