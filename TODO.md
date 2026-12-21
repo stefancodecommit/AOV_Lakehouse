@@ -989,6 +989,10 @@ PowerPoint.
       Changed everywhere in Dutch text: report (summary, 3.3, 5.1, 6.1), the presentation
       (scene 3), Q&A practice (3x), demo script (1x), and the speaker note of slide 7 in
       the .pptx. Report exported: 4,970 words (unchanged); presentation PDF made again
+- [x] **Presentation, scene 2 diagram: "KVK-bestand, mens bevestigt" -> "KVK-bestand,
+      *human in the loop*"** (2026-12-21, the author: a literal translation; the English
+      term is the established one, also for a Dutch audience, and the report uses it in
+      3.4). Fits the Bronnen box (three lines); PDF made again (7 pages)
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
       (planned by the author for 2026-12-22)
