@@ -7,7 +7,7 @@
 **Auteur:** Stefan Schurgers\
 **Studentnummer:** 832770\
 **Code:** <https://github.com/stefancodecommit/AOV_Lakehouse>\
-**Datum:** *(datum van inleveren)*
+**Datum:** 22 december 2026
 
 ---
 

@@ -39,10 +39,9 @@ committed and pushed by the author (b4bfe2e, 71eedcf) or committed (308d0e5):
   (LibreOffice count). The presentation keeps EUR 100-250; its speaker note already says
   about EUR 95.
 - Rehearse the presentation with a timer (about one minute per scene).
-- The report's **submission date** on the title page, then export again
-  (`python -m tools.export_report`) and check the word count (≤5000) the way LibreOffice
-  counts (section "Teacher feedback", item "Word count over the limit"; 4,943 on
-  2026-12-20).
+- ~~The report's **submission date** on the title page, then export again and check the
+  word count.~~ Done 2026-12-21: "Datum: 22 december 2026" (the author uploads on 22
+  December); exported, 4,970 words (LibreOffice count); all 425 tests pass the same day.
 - Submit through **Canvas**: the report (Word/PDF) and the presentation (the HTML file,
   with the PDF as a backup).
 - Optional cleanup: Playwright's Chromium (~130 MB) in `~/.cache/ms-playwright`, used
@@ -958,8 +957,13 @@ PowerPoint.
       machine; dezelfde containers kunnen vrijwel ongewijzigd naar Azure (clouddesign,
       5.3)". The other three mentions (2.2 requirements table, the canvas figure, 5.3)
       left as they are. Exported: 4,970 words (LibreOffice count); PDF page 6 checked
+- [x] **Submission date** on the title page (2026-12-21, the author's request): "22
+      december 2026", the day the author uploads to Canvas (written out like the other
+      dates in the report). Exported again: 4,970 words; full test run the same day: 425
+      passed (the report's "laatste controle, 18 december 2026" in 4.3 stays true)
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
+      (planned by the author for 2026-12-22)
 
 ## First real run (done 2026-10-05)
 
