@@ -935,6 +935,12 @@ PowerPoint.
       with LibreOffice and checked: everything fits. Not changed on purpose: the 15-minute
       timing, the Demo slide, and the teacher's feedback topics (they are in the
       scrollytelling page)
+- [x] **Presentation, scene 2, first step** (2026-12-21, found by the author): "Het
+      KVK-bestand laadt een medewerker" could be read as the file loading the employee.
+      Now "Het KVK-bestand wordt ingeladen door een medewerker, met hulp van een lokaal
+      taalmodel (Ollama) dat zelf niets mag laden." (the author's wording, with "taalmodel"
+      as elsewhere instead of "LLM model"). PDF made again (Playwright in a fresh scratch
+      venv; Chromium was still cached); 7 pages, page 3 checked
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 
