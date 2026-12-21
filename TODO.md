@@ -941,6 +941,10 @@ PowerPoint.
       taalmodel (Ollama) dat zelf niets mag laden." (the author's wording, with "taalmodel"
       as elsewhere instead of "LLM model"). PDF made again (Playwright in a fresh scratch
       venv; Chromium was still cached); 7 pages, page 3 checked
+- [x] **Presentation, closing page** (2026-12-21, the author's request): the line "Live
+      demo: het dashboard, de herkomstverkenner en Dagster (python -m tools.demo)" removed;
+      the page now ends with "Vragen? / Dank u wel" and the link to the code. PDF made
+      again (7 pages)
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 
