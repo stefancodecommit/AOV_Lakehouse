@@ -944,7 +944,8 @@ PowerPoint.
 - [x] **Presentation, closing page** (2026-12-21, the author's request): the line "Live
       demo: het dashboard, de herkomstverkenner en Dagster (python -m tools.demo)" removed;
       the page now ends with "Vragen? / Dank u wel" and the link to the code. PDF made
-      again (7 pages)
+      again (7 pages). The same day the last speaker note lost "Dank u wel; ik laat graag
+      het dashboard live zien." (speaker notes are not in the PDF, so the PDF stays as it is)
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
 
