@@ -983,7 +983,10 @@ PowerPoint.
       emphasis on prevention was good): scene 5 now shows the employer's building with a
       large "preventie" label and an arrow to the sick-day calendar of scene 1, now with
       two red crosses instead of nine (prevention leads to fewer sick days); no people.
-      Checked light and dark; PDF unchanged (drawings are not printed)
+      Checked light and dark; PDF unchanged (drawings are not printed). Changed 2026-12-22 (the author): the umbrella in scene 1's drawing removed
+      (it did not fit; the drawing is now someone ill at home with the sick-day calendar,
+      its empty top cropped), and the office worker on the title page got visible arms
+      holding the laptop (they were drawn behind the body)
 - [x] **"terugtoets" -> "backtest"** (2026-12-21, the author: a literal translation;
       Dutch risk management says backtest, and the code and English docs already do).
       Changed everywhere in Dutch text: report (summary, 3.3, 5.1, 6.1), the presentation
