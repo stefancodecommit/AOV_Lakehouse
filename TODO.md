@@ -996,6 +996,18 @@ PowerPoint.
       *human in the loop*"** (2026-12-21, the author: a literal translation; the English
       term is the established one, also for a Dutch audience, and the report uses it in
       3.4). Fits the Bronnen box (three lines); PDF made again (7 pages)
+- [x] **Report checked before submitting** (2026-12-22, the author's request; read-only
+      first). Verified: the six feedback points, the counts (19/27/6 requirements, R1-R18,
+      264 columns, 425 tests), the figures, CI green (also today's push), the weekly audit
+      (passed 2026-12-21), all commits but the initial one with Claude as co-author. Fixed
+      at the author's request: the **De Bruijn et al. (2022)** reference, checked against
+      Crossref (DOI 10.1016/j.giq.2021.101666): the author order is de Bruijn, **Warnier,
+      Janssen** (the report had Janssen before Warnier, also in the citation in 3.3), the
+      title has no "in government", and volume 39(2), article 101666 and the DOI were
+      added. Exported: 4,971 words. Not changed (offered, optional): the test date in 4.3
+      (18 -> 22 December), "geen geheimen in de code" next to the default database
+      password, Reis & Housley not cited in the text, "testen" in 5.4, "de lakehouse" in
+      3.4, the README sentence under "Onderhoud: kosten"
 - [ ] Submit through **Canvas** (not only the GitHub link): report (Word/PDF) and the
       presentation in a format he can open
       (planned by the author for 2026-12-22)

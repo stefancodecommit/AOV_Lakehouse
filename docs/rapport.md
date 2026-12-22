@@ -257,7 +257,7 @@ rekenregels, en niet voor machine learning:
   betrouwbaar te trainen en te valideren;
 - **uitlegbaarheid en verantwoording:** de analist moet elk getal aan een manager kunnen
   uitleggen. Dat sluit aan bij de aanbeveling uit de colleges om voor verantwoording
-  regels te gebruiken die mensen kunnen controleren (De Bruijn, Janssen & Warnier, 2022).
+  regels te gebruiken die mensen kunnen controleren (De Bruijn, Warnier & Janssen, 2022).
 
 Er is daarom geen training in de gebruikelijke zin. Wat er wel is, is **kalibratie en
 validatie**: de parameters (een venster van acht kwartalen, een trenddrempel van 0,05 per
@@ -593,9 +593,9 @@ gecontroleerd proces.
 
 ### A. Literatuur en bronnen
 
-- Bruijn, H. de, Janssen, M., & Warnier, M. (2022). The perils and pitfalls of explainable
-  AI: Strategies for explaining algorithmic decision-making in government. *Government
-  Information Quarterly*.
+- Bruijn, H. de, Warnier, M., & Janssen, M. (2022). The perils and pitfalls of explainable
+  AI: Strategies for explaining algorithmic decision-making. *Government Information
+  Quarterly, 39*(2), 101666. <https://doi.org/10.1016/j.giq.2021.101666>
 - Reis, J., & Housley, M. (2022). *Fundamentals of data engineering*. O'Reilly Media.
 - CBS StatLine, tabellen 80072NED, 86009NED en 81589NED, en de omzettabel
   SBI 2008–SBI 2025 (CC BY 4.0).
